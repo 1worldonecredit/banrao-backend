@@ -72,6 +72,12 @@ const styles = {
     td: { padding: '11px 12px', borderBottom: '1px solid #f1f5f9', color: '#1e293b', verticalAlign: 'middle' }
 };
 
+function formatApiError(res, data, fallback) {
+    if (data?.message) return data.message;
+    if (res.status === 404) return `${fallback} (HTTP 404: ยังไม่พบเส้น API บน banrao_api กรุณาเช็กการ Push ฝั่ง Backend)`;
+    return `${fallback} (HTTP ${res.status})`;
+}
+
 export default function PremiumNumberManager() {
     const [numbers, setNumbers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -80,7 +86,7 @@ export default function PremiumNumberManager() {
     const [searchQ, setSearchQ] = useState('');
     const [feedback, setFeedback] = useState(null);
 
-    // ฟอร์มเพิ่ม 1 เลขกำหนดเอง
+    // ฟอร์มเพิ่มเลขกำหนดเอง (ใส่ได้หลายเลขพร้อมกัน ราคาเดียวกัน)
     const [digits, setDigits] = useState('');
     const [singleTier, setSingleTier] = useState('VIP');
     const [singlePrice, setSinglePrice] = useState(2999);
@@ -102,9 +108,13 @@ export default function PremiumNumberManager() {
             const url = `${API_URL}/api/admin/premium-numbers?tier=${encodeURIComponent(filterTier)}&status=${encodeURIComponent(filterStatus)}&q=${encodeURIComponent(searchQ)}`;
             const res = await fetch(url);
             const data = await res.json().catch(() => ({}));
-            if (data.success) setNumbers(data.numbers || []);
+            if (res.ok && data.success) {
+                setNumbers(data.numbers || []);
+            } else {
+                setFeedback({ type: 'error', text: formatApiError(res, data, 'โหลดคลังเลขสวยไม่สำเร็จ') });
+            }
         } catch (err) {
-            setFeedback({ type: 'error', text: err.message });
+            setFeedback({ type: 'error', text: `เชื่อมต่อ API ไม่ได้: ${err.message}` });
         } finally {
             setLoading(false);
         }
@@ -126,12 +136,14 @@ export default function PremiumNumberManager() {
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.success) {
-                setFeedback({ type: 'error', text: data.message || 'เพิ่มเลขไม่สำเร็จ' });
+                setFeedback({ type: 'error', text: formatApiError(res, data, 'เพิ่มเลขไม่สำเร็จ') });
                 return;
             }
             setFeedback({ type: 'success', text: data.message });
             setDigits('');
             await loadNumbers();
+        } catch (err) {
+            setFeedback({ type: 'error', text: `เชื่อมต่อ API ไม่ได้: ${err.message}` });
         } finally {
             setAddingSingle(false);
         }
@@ -149,11 +161,13 @@ export default function PremiumNumberManager() {
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.success) {
-                setFeedback({ type: 'error', text: data.message || 'สร้างชุดเลขไม่สำเร็จ' });
+                setFeedback({ type: 'error', text: formatApiError(res, data, 'สร้างชุดเลขไม่สำเร็จ') });
                 return;
             }
             setFeedback({ type: 'success', text: data.message });
             await loadNumbers();
+        } catch (err) {
+            setFeedback({ type: 'error', text: `เชื่อมต่อ API ไม่ได้: ${err.message}` });
         } finally {
             setGenerating(false);
         }
@@ -169,14 +183,14 @@ export default function PremiumNumberManager() {
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.success) {
-                setFeedback({ type: 'error', text: data.message || 'อัปเดตไม่สำเร็จ' });
+                setFeedback({ type: 'error', text: formatApiError(res, data, 'อัปเดตไม่สำเร็จ') });
                 return;
             }
             setFeedback({ type: 'success', text: data.message });
             setEditingId(null);
             await loadNumbers();
         } catch (err) {
-            setFeedback({ type: 'error', text: err.message });
+            setFeedback({ type: 'error', text: `เชื่อมต่อ API ไม่ได้: ${err.message}` });
         }
     };
 
@@ -225,21 +239,22 @@ export default function PremiumNumberManager() {
 
             {/* 2 ฟอร์มเพิ่มเลขสวย */}
             <div style={styles.grid2}>
-                {/* เพิ่มเลขกำหนดเอง */}
+                {/* เพิ่มเลขกำหนดเอง (หลายเลขพร้อมกัน ราคาเดียวกัน) */}
                 <form onSubmit={handleAddSingle} style={{ ...styles.card, marginBottom: 0 }}>
                     <div style={{ fontSize: '15px', fontWeight: 800, marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <PlusCircle size={18} color="#059669" /> เพิ่มเลขสวยแบบกำหนดเอง (10 หลัก)
                     </div>
                     <div style={{ marginBottom: '10px' }}>
-                        <label style={styles.label}>ตัวเลข 10 หลัก (ระบบเติม BR- ให้อัตโนมัติ) *</label>
-                        <input
-                            type="text"
-                            maxLength={10}
+                        <label style={styles.label}>
+                            ตัวเลข 10 หลัก (ใส่ได้หลายเลข ขึ้นบรรทัดใหม่ หรือคั่นด้วย , / เว้นวรรค) *
+                        </label>
+                        <textarea
+                            rows={4}
                             required
                             value={digits}
-                            onChange={(e) => setDigits(e.target.value.replace(/\D/g, ''))}
-                            placeholder="เช่น 9999999999"
-                            style={{ ...styles.input, fontFamily: 'monospace', fontWeight: 800, letterSpacing: '2px' }}
+                            onChange={(e) => setDigits(e.target.value)}
+                            placeholder={`9999999999\n8888888888\n7777777777`}
+                            style={{ ...styles.input, fontFamily: 'monospace', fontWeight: 800, letterSpacing: '1.5px', resize: 'vertical' }}
                         />
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
@@ -259,7 +274,7 @@ export default function PremiumNumberManager() {
                             </select>
                         </div>
                         <div>
-                            <label style={styles.label}>ราคาขาย (บาท)</label>
+                            <label style={styles.label}>ราคาขาย (บาท/เลข)</label>
                             <input
                                 type="number"
                                 min="0"
@@ -274,9 +289,9 @@ export default function PremiumNumberManager() {
                     <button
                         type="submit"
                         disabled={addingSingle}
-                        style={{ width: '100%', padding: '11px', borderRadius: '10px', border: 'none', background: '#059669', color: '#fff', fontSize: '13px', fontWeight: 800, cursor: 'pointer' }}
+                        style={{ width: '100%', padding: '11px', borderRadius: '10px', border: 'none', background: '#059669', color: '#fff', fontSize: '13px', fontWeight: 800, cursor: 'pointer', opacity: addingSingle ? 0.6 : 1 }}
                     >
-                        {addingSingle ? 'กำลังบันทึก...' : '+ เพิ่มเลขนี้เข้าคลัง'}
+                        {addingSingle ? 'กำลังบันทึก...' : '+ เพิ่มเลขทั้งหมดนี้เข้าคลัง'}
                     </button>
                 </form>
 
@@ -330,7 +345,7 @@ export default function PremiumNumberManager() {
                     <button
                         type="submit"
                         disabled={generating}
-                        style={{ width: '100%', padding: '11px', borderRadius: '10px', border: 'none', background: '#0f172a', color: '#fbbf24', fontSize: '13px', fontWeight: 800, cursor: 'pointer' }}
+                        style={{ width: '100%', padding: '11px', borderRadius: '10px', border: 'none', background: '#0f172a', color: '#fbbf24', fontSize: '13px', fontWeight: 800, cursor: 'pointer', opacity: generating ? 0.6 : 1 }}
                     >
                         {generating ? 'กำลังสุ่มสร้างเลข...' : `⚡ สร้างเลขสวย ${batchCount} เลขเข้าคลังทันที`}
                     </button>
