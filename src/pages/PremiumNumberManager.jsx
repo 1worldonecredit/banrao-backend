@@ -149,28 +149,54 @@ export default function PremiumNumberManager() {
         }
     };
 
-    const handleGenerateBatch = async (e) => {
+    const handleGenerateBatch = (e) => {
         e.preventDefault();
-        setGenerating(true);
-        setFeedback(null);
-        try {
-            const res = await fetch(`${API_URL}/api/admin/premium-numbers/generate-batch`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tier: batchTier, count: Number(batchCount), price: Number(batchPrice) })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) {
-                setFeedback({ type: 'error', text: formatApiError(res, data, 'สร้างชุดเลขไม่สำเร็จ') });
-                return;
+        const qty = Math.min(Math.max(Number(batchCount) || 10, 1), 100);
+        const randDigit = () => Math.floor(Math.random() * 10);
+        const randNonZero = () => Math.floor(Math.random() * 9) + 1;
+
+        const makePattern = (t) => {
+            if (t === 'VIP') {
+                const d = randNonZero();
+                return `${randNonZero()}${randDigit()}${randDigit()}${randDigit()}${d}${d}${d}${d}${d}${d}`;
             }
-            setFeedback({ type: 'success', text: data.message });
-            await loadNumbers();
-        } catch (err) {
-            setFeedback({ type: 'error', text: `เชื่อมต่อ API ไม่ได้: ${err.message}` });
-        } finally {
-            setGenerating(false);
+            if (t === 'SUPER_NICE') {
+                const d = randNonZero();
+                return `${randNonZero()}${randDigit()}${randDigit()}${randDigit()}${randDigit()}${randDigit()}${d}${d}${d}${d}`;
+            }
+            if (t === 'NICE_TIER_2') {
+                const a = randNonZero();
+                const b = randNonZero();
+                return `${randNonZero()}${randDigit()}${randDigit()}${randDigit()}${randDigit()}${randDigit()}${a}${a}${b}${b}`;
+            }
+            if (t === 'LUCKY') {
+                const luckyEnds = ['789', '888', '999', '168', '456', '639', '289', '959'];
+                const end = luckyEnds[Math.floor(Math.random() * luckyEnds.length)];
+                let prefix = String(randNonZero());
+                for (let i = 0; i < 6; i++) prefix += String(randDigit());
+                return `${prefix}${end}`;
+            }
+            const d = randNonZero();
+            let prefix = String(randNonZero());
+            for (let i = 0; i < 6; i++) prefix += String(randDigit());
+            return `${prefix}${d}${d}${d}`;
+        };
+
+        const generatedSet = new Set();
+        let guard = 0;
+        while (generatedSet.size < qty && guard < qty * 10) {
+            generatedSet.add(makePattern(batchTier));
+            guard++;
         }
+
+        // นำเลขที่สุ่มได้ไปแสดงใน Text box ด้านซ้าย พร้อมตั้งระดับและราคาให้ตรงกัน (ยังไม่บันทึก)
+        setDigits(Array.from(generatedSet).join('\n'));
+        setSingleTier(batchTier);
+        setSinglePrice(batchPrice);
+        setFeedback({
+            type: 'success',
+            text: `สุ่มเลขสวย ${generatedSet.size} เลขมาแสดงในช่องด้านซ้ายแล้ว — ตรวจสอบ/แก้ไขเลขและราคา แล้วกดปุ่ม "+ เพิ่มเลขทั้งหมดนี้เข้าคลัง" เพื่อบันทึกครับ`
+        });
     };
 
     const handleUpdateItem = async (id, payload) => {
@@ -249,7 +275,7 @@ export default function PremiumNumberManager() {
                             ตัวเลข 10 หลัก (ใส่ได้หลายเลข ขึ้นบรรทัดใหม่ หรือคั่นด้วย , / เว้นวรรค) *
                         </label>
                         <textarea
-                            rows={4}
+                            rows={7}
                             required
                             value={digits}
                             onChange={(e) => setDigits(e.target.value)}
@@ -347,7 +373,7 @@ export default function PremiumNumberManager() {
                         disabled={generating}
                         style={{ width: '100%', padding: '11px', borderRadius: '10px', border: 'none', background: '#0f172a', color: '#fbbf24', fontSize: '13px', fontWeight: 800, cursor: 'pointer', opacity: generating ? 0.6 : 1 }}
                     >
-                        {generating ? 'กำลังสุ่มสร้างเลข...' : `⚡ สร้างเลขสวย ${batchCount} เลขเข้าคลังทันที`}
+                        {generating ? 'กำลังสุ่มสร้างเลข...' : `⚡ สุ่มเลขสวย ${batchCount} เลขมาตรวจสอบก่อน (ยังไม่บันทึก)`}
                     </button>
                 </form>
             </div>
