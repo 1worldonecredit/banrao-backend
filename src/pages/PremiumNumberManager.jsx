@@ -455,13 +455,13 @@ export default function PremiumNumberManager() {
                                                         >
                                                             <Save size={13} />
                                                         </button>
-                                                        <button
+                                                                <button
                                                             type="button"
                                                             onClick={() => setEditingId(null)}
-                                                            style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                                                        >
-                                                            <X size={13} />
-                                                        </button>
+                                                             style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', cursor: 'pointer' }}
+                                                                >
+                                                              <X size={13} />
+                                                            </button>
                                                     </div>
                                                 ) : (
                                                     <span style={{ fontWeight: 800, color: '#0f172a' }}>
