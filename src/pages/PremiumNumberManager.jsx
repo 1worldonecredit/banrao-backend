@@ -483,7 +483,7 @@ export default function PremiumNumberManager() {
                                                                 setEditingId(n.id);
                                                                 setEditPrice(String(n.price));
                                                             }}
-                                                            style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                                           style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', fontSize: '11px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                                                         >
                                                             <Edit3 size={12} /> แก้ราคา
                                                         </button>
