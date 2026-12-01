@@ -157,110 +157,258 @@ export default function CommitteeTabsAdmin() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-            <FolderTree size={20} />
+    <div
+      style={{
+        padding: "20px",
+        maxWidth: "1200px",
+        margin: "0 auto",
+        color: "#f8fafc",
+        fontFamily: "'Prompt', sans-serif",
+      }}
+    >
+      {/* แถบหัวข้อหลัก */}
+      <div
+        style={{
+          background: "linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(6, 78, 59, 0.92))",
+          border: "1px solid rgba(251, 191, 36, 0.45)",
+          borderRadius: "18px",
+          padding: "18px 22px",
+          marginBottom: "18px",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          boxShadow: "0 10px 28px rgba(0,0,0,0.45)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div
+            style={{
+              width: "44px",
+              height: "44px",
+              borderRadius: "12px",
+              background: "rgba(16, 185, 129, 0.2)",
+              border: "1px solid rgba(52, 211, 153, 0.5)",
+              color: "#6ee7b7",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <FolderTree size={22} />
           </div>
           <div>
-            <h1 className="text-base sm:text-lg font-extrabold text-slate-900">
+            <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: "#fbbf24" }}>
               จัดการประเภทผังคณะทำงาน (Tab หน้าชุมชน)
             </h1>
-            <p className="text-xs text-slate-500">
+            <p style={{ margin: "3px 0 0", fontSize: "13px", color: "#e2e8f0" }}>
               เพิ่ม แก้ไข หรือยุบผังจากหลังบ้าน — หน้าบ้านผู้ใช้งานจะเห็นเฉพาะ Dropdown เลือกดูผัง
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <button
             type="button"
             onClick={loadCommittees}
-            className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700"
-            title="รีเฟรช"
+            title="รีเฟรชข้อมูล"
+            style={{
+              padding: "10px 12px",
+              borderRadius: "12px",
+              background: "rgba(30, 41, 59, 0.9)",
+              border: "1px solid rgba(148, 163, 184, 0.4)",
+              color: "#f8fafc",
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+            }}
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           </button>
+
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm"
+            style={{
+              padding: "10px 18px",
+              borderRadius: "12px",
+              background: "linear-gradient(135deg, #10b981, #059669)",
+              border: "1px solid #6ee7b7",
+              color: "#ffffff",
+              fontSize: "14px",
+              fontWeight: 800,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              boxShadow: "0 4px 14px rgba(16, 185, 129, 0.4)",
+            }}
           >
-            <Plus size={16} /> เพิ่มผังใหม่
+            <Plus size={17} /> เพิ่มผังใหม่
           </button>
         </div>
       </div>
 
+      {/* แถบแจ้งเตือน */}
       {feedback && (
         <div
-          className={`p-3.5 rounded-xl text-xs sm:text-sm font-bold border ${
-            feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-red-50 text-red-700 border-red-200"
-          }`}
+          style={{
+            padding: "12px 16px",
+            borderRadius: "12px",
+            marginBottom: "16px",
+            fontSize: "13px",
+            fontWeight: 700,
+            background: feedback.type === "success" ? "rgba(6, 78, 59, 0.92)" : "rgba(127, 29, 29, 0.92)",
+            border: feedback.type === "success" ? "1px solid #34d399" : "1px solid #f87171",
+            color: "#ffffff",
+          }}
         >
           {feedback.text}
         </div>
       )}
 
       {/* ช่องค้นหา */}
-      <div className="relative max-w-md">
-        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      <div style={{ position: "relative", maxWidth: "420px", marginBottom: "16px" }}>
+        <Search
+          size={16}
+          style={{
+            position: "absolute",
+            left: "14px",
+            top: "50%",
+            transform: "translateY(-50%)",
+            color: "#94a3b8",
+          }}
+        />
         <input
           type="text"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           placeholder="ค้นหาชื่อผัง หรือชื่อหมู่บ้าน..."
-          className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-emerald-600"
+          style={{
+            width: "100%",
+            padding: "11px 14px 11px 38px",
+            borderRadius: "12px",
+            background: "rgba(15, 23, 42, 0.92)",
+            border: "1px solid rgba(148, 163, 184, 0.45)",
+            color: "#ffffff",
+            fontSize: "14px",
+            outline: "none",
+          }}
         />
       </div>
 
       {/* ตารางรายการผัง */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
-        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+      <div
+        style={{
+          background: "rgba(15, 23, 42, 0.92)",
+          border: "1px solid rgba(148, 163, 184, 0.35)",
+          borderRadius: "16px",
+          overflowX: "auto",
+          boxShadow: "0 12px 30px rgba(0,0,0,0.45)",
+        }}
+      >
+        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
-              <th className="py-3 px-4">ชื่อผัง (Tab)</th>
-              <th className="py-3 px-4">หมู่บ้าน</th>
-              <th className="py-3 px-4">รหัสประเภท</th>
-              <th className="py-3 px-4">คำอธิบาย</th>
-              <th className="py-3 px-4 text-right">จัดการ</th>
+            <tr
+              style={{
+                background: "rgba(30, 41, 59, 0.98)",
+                borderBottom: "1px solid rgba(251, 191, 36, 0.4)",
+                color: "#fbbf24",
+                fontWeight: 800,
+              }}
+            >
+              <th style={{ padding: "14px 16px" }}>ชื่อผัง (Tab)</th>
+              <th style={{ padding: "14px 16px" }}>หมู่บ้าน</th>
+              <th style={{ padding: "14px 16px" }}>รหัสประเภท</th>
+              <th style={{ padding: "14px 16px" }}>คำอธิบาย</th>
+              <th style={{ padding: "14px 16px", textAlign: "right" }}>จัดการ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-slate-400 text-xs">
+                <td colSpan={5} style={{ padding: "36px 16px", textAlign: "center", color: "#94a3b8" }}>
                   {loading ? "กำลังโหลดข้อมูล..." : "ไม่พบรายการผังคณะทำงาน"}
                 </td>
               </tr>
             ) : (
               items.map((row) => (
-                <tr key={row.committee_id} className="hover:bg-slate-50/70">
-                  <td className="py-3 px-4 font-extrabold text-slate-900">{row.committee_name}</td>
-                  <td className="py-3 px-4 text-slate-700">{row.village_name || row.village_id}</td>
-                  <td className="py-3 px-4 font-mono text-xs text-slate-500">
-                    {row.committee_type_code || "CUSTOM"}
+                <tr
+                  key={row.committee_id}
+                  style={{
+                    borderBottom: "1px solid rgba(148, 163, 184, 0.18)",
+                    color: "#f1f5f9",
+                  }}
+                >
+                  <td style={{ padding: "13px 16px", fontWeight: 800, color: "#ffffff" }}>
+                    {row.committee_name}
                   </td>
-                  <td className="py-3 px-4 text-slate-600 max-w-xs truncate">{row.description || "-"}</td>
-                  <td className="py-3 px-4 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1.5">
+                  <td style={{ padding: "13px 16px", color: "#cbd5e1" }}>
+                    {row.village_name || row.village_id}
+                  </td>
+                  <td style={{ padding: "13px 16px" }}>
+                    <span
+                      style={{
+                        padding: "3px 9px",
+                        borderRadius: "8px",
+                        background: "rgba(16, 185, 129, 0.18)",
+                        border: "1px solid rgba(52, 211, 153, 0.4)",
+                        color: "#6ee7b7",
+                        fontFamily: "monospace",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {row.committee_type_code || "CUSTOM"}
+                    </span>
+                  </td>
+                  <td style={{ padding: "13px 16px", color: "#cbd5e1", maxWidth: "280px" }}>
+                    {row.description || "-"}
+                  </td>
+                  <td style={{ padding: "13px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                       <button
                         type="button"
                         onClick={() => openEdit(row)}
-                        className="p-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition"
                         title="แก้ไขผัง"
+                        style={{
+                          padding: "7px 11px",
+                          borderRadius: "9px",
+                          background: "rgba(37, 99, 235, 0.25)",
+                          border: "1px solid #60a5fa",
+                          color: "#93c5fd",
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                          fontSize: "12px",
+                          fontWeight: 700,
+                        }}
                       >
-                        <Pencil size={14} />
+                        <Pencil size={13} /> แก้ไข
                       </button>
+
                       <button
                         type="button"
                         onClick={() => handleDelete(row)}
-                        className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition"
                         title="ลบ/ยุบผัง"
+                        style={{
+                          padding: "7px 11px",
+                          borderRadius: "9px",
+                          background: "rgba(225, 29, 72, 0.25)",
+                          border: "1px solid #fb7185",
+                          color: "#fda4af",
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                          fontSize: "12px",
+                          fontWeight: 700,
+                        }}
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={13} /> ลบ
                       </button>
                     </div>
                   </td>
@@ -273,21 +421,64 @@ export default function CommitteeTabsAdmin() {
 
       {/* Modal สร้างผังใหม่ */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <form onSubmit={handleCreate} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <div className="font-extrabold text-slate-900">เพิ่มผังคณะทำงานใหม่</div>
-              <button type="button" onClick={() => setShowCreate(false)} className="p-1 text-slate-400">
-                <X size={18} />
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(0,0,0,0.75)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <form
+            onSubmit={handleCreate}
+            style={{
+              background: "#0f172a",
+              border: "1px solid rgba(251, 191, 36, 0.5)",
+              borderRadius: "18px",
+              maxWidth: "460px",
+              width: "100%",
+              padding: "20px",
+              color: "#f8fafc",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              boxShadow: "0 20px 45px rgba(0,0,0,0.65)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontWeight: 800, fontSize: "16px", color: "#fbbf24" }}>
+                เพิ่มผังคณะทำงานใหม่
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer" }}
+              >
+                <X size={20} />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">ขอบเขตการเพิ่มผัง</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                ขอบเขตการเพิ่มผัง
+              </label>
               <select
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                }}
               >
                 <option value="ALL">เพิ่มให้ทุกหมู่บ้านในระบบพร้อมกัน</option>
                 <option value="VILLAGE">เพิ่มเฉพาะหมู่บ้าน (ระบุ UUID หมู่บ้าน)</option>
@@ -296,56 +487,109 @@ export default function CommitteeTabsAdmin() {
 
             {scope === "VILLAGE" && (
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Village UUID *</label>
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                  Village UUID *
+                </label>
                 <input
                   type="text"
                   required
                   value={villageId}
                   onChange={(e) => setVillageId(e.target.value)}
                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono"
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: "10px",
+                    background: "#1e293b",
+                    border: "1px solid #475569",
+                    color: "#ffffff",
+                    fontSize: "13px",
+                    fontFamily: "monospace",
+                  }}
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">ชื่อผัง (Tab) *</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                ชื่อผัง (Tab) *
+              </label>
               <input
                 type="text"
                 required
                 value={committeeName}
                 onChange={(e) => setCommitteeName(e.target.value)}
                 placeholder="เช่น คณะกรรมการสตรี, กองทุนสวัสดิการ"
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-bold"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#ffffff",
+                  fontSize: "14px",
+                  fontWeight: 700,
+                }}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">รหัสประเภทงาน</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                รหัสประเภทงาน
+              </label>
               <input
                 type="text"
                 value={committeeTypeCode}
                 onChange={(e) => setCommitteeTypeCode(e.target.value.toUpperCase())}
                 placeholder="CUSTOM"
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono uppercase"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#6ee7b7",
+                  fontSize: "13px",
+                  fontFamily: "monospace",
+                }}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">คำอธิบายหน้าที่</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                คำอธิบายหน้าที่
+              </label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="รายละเอียดหน้าที่ของคณะทำงาน..."
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                }}
               />
             </div>
 
             <button
               type="submit"
               disabled={savingCreate}
-              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold"
+              style={{
+                width: "100%",
+                padding: "12px",
+                borderRadius: "12px",
+                background: "linear-gradient(135deg, #10b981, #059669)",
+                border: "none",
+                color: "#ffffff",
+                fontSize: "14px",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
             >
               {savingCreate ? "กำลังบันทึก..." : "ยืนยันสร้างผัง"}
             </button>
@@ -355,50 +599,128 @@ export default function CommitteeTabsAdmin() {
 
       {/* Modal แก้ไขผัง */}
       {editingRow && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <form onSubmit={handleSaveEdit} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <div className="font-extrabold text-slate-900">แก้ไขผังคณะทำงาน</div>
-              <button type="button" onClick={() => setEditingRow(null)} className="p-1 text-slate-400">
-                <X size={18} />
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(0,0,0,0.75)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <form
+            onSubmit={handleSaveEdit}
+            style={{
+              background: "#0f172a",
+              border: "1px solid #60a5fa",
+              borderRadius: "18px",
+              maxWidth: "460px",
+              width: "100%",
+              padding: "20px",
+              color: "#f8fafc",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              boxShadow: "0 20px 45px rgba(0,0,0,0.65)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontWeight: 800, fontSize: "16px", color: "#93c5fd" }}>
+                แก้ไขผังคณะทำงาน
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingRow(null)}
+                style={{ background: "transparent", border: "none", color: "#94a3b8", cursor: "pointer" }}
+              >
+                <X size={20} />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">ชื่อผัง (Tab) *</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                ชื่อผัง (Tab) *
+              </label>
               <input
                 type="text"
                 required
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-bold"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#ffffff",
+                  fontSize: "14px",
+                  fontWeight: 700,
+                }}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">รหัสประเภทงาน</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                รหัสประเภทงาน
+              </label>
               <input
                 type="text"
                 value={editTypeCode}
                 onChange={(e) => setEditTypeCode(e.target.value.toUpperCase())}
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono uppercase"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#6ee7b7",
+                  fontSize: "13px",
+                  fontFamily: "monospace",
+                }}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">คำอธิบายหน้าที่</label>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#cbd5e1", marginBottom: "5px" }}>
+                คำอธิบายหน้าที่
+              </label>
               <textarea
                 rows={3}
                 value={editDesc}
                 onChange={(e) => setEditDesc(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs"
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                }}
               />
             </div>
 
             <button
               type="submit"
               disabled={savingEdit}
-              className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold flex items-center justify-center gap-1.5"
+              style={{
+                width: "100%",
+                padding: "12px",
+                borderRadius: "12px",
+                background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+                border: "none",
+                color: "#ffffff",
+                fontSize: "14px",
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px",
+              }}
             >
               <Check size={16} /> {savingEdit ? "กำลังบันทึก..." : "บันทึกการแก้ไข"}
             </button>
