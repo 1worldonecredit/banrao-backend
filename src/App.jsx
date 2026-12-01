@@ -20,6 +20,7 @@ import SlipReconcileManager from './pages/SlipReconcileManager';
 import CompanyProfileManager from './pages/CompanyProfileManager';
 import LegalDocumentManager from './pages/LegalDocumentManager';
 import PremiumNumberManager from './pages/PremiumNumberManager';
+import SystemWalletsPage from "./pages/SystemWalletsPage";
 // เช็กว่าล็อกอินแล้วหรือยัง   BankAndReceiptManager
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('token');
@@ -59,6 +60,7 @@ function App() {
            <Route path="/company-profile" element={<CompanyProfileManager />} />
            <Route path="/legal-documents" element={<LegalDocumentManager/>} />
            <Route path="/premium-numbers" element={<PremiumNumberManager/>} />
+           <Route path="/system-wallets" element={<SystemWalletsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
