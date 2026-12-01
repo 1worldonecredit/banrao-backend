@@ -307,6 +307,7 @@ export default function CommitteeTabsAdmin() {
           borderRadius: "16px",
           overflowX: "auto",
           boxShadow: "0 12px 30px rgba(0,0,0,0.45)",
+          color: "#f3e6c3",
         }}
       >
         <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
