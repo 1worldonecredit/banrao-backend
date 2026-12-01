@@ -31,50 +31,57 @@ const API_BASE = import.meta.env.VITE_API_URL || "https://api.banrao.life";
 const WALLET_META = {
   SYS_ESCROW_POOL: {
     icon: Lock,
-    accent: "from-slate-900 via-slate-800 to-emerald-950",
-    badge: "bg-amber-500/20 text-amber-300 border-amber-400/30",
+    color: "#f59e0b",
+    bg: "rgba(245, 158, 11, 0.15)",
     shortLabel: "กองกลางพักเงิน (Escrow)",
     defaultCategory: "ESCROW_HOLD",
   },
   SYS_REV_GP: {
     icon: Percent,
-    color: "text-emerald-600 bg-emerald-50 border-emerald-200",
+    color: "#10b981",
+    bg: "rgba(16, 185, 129, 0.16)",
     shortLabel: "GP ร้านค้า",
     defaultCategory: "GP_FEE",
   },
   SYS_REV_SYSTEM_FEE: {
     icon: Cpu,
-    color: "text-teal-600 bg-teal-50 border-teal-200",
+    color: "#14b8a6",
+    bg: "rgba(20, 184, 166, 0.16)",
     shortLabel: "ค่าบริการระบบ",
     defaultCategory: "SYSTEM_FEE",
   },
   SYS_REV_RIDER_FEE: {
     icon: Bike,
-    color: "text-indigo-600 bg-indigo-50 border-indigo-200",
+    color: "#818cf8",
+    bg: "rgba(129, 140, 248, 0.16)",
     shortLabel: "ส่วนแบ่งไรเดอร์",
     defaultCategory: "RIDER_FEE",
   },
   SYS_REV_ADS: {
     icon: Megaphone,
-    color: "text-amber-600 bg-amber-50 border-amber-200",
+    color: "#fbbf24",
+    bg: "rgba(251, 191, 36, 0.16)",
     shortLabel: "ค่าโฆษณา",
     defaultCategory: "ADS_REVENUE",
   },
   SYS_REV_PARKGATE: {
     icon: Ticket,
-    color: "text-purple-600 bg-purple-50 border-purple-200",
+    color: "#c084fc",
+    bg: "rgba(192, 132, 252, 0.16)",
     shortLabel: "ขาย Parkgate",
     defaultCategory: "PARKGATE_SALE",
   },
   SYS_REV_SHOP_REG: {
     icon: Store,
-    color: "text-sky-600 bg-sky-50 border-sky-200",
+    color: "#38bdf8",
+    bg: "rgba(56, 189, 248, 0.16)",
     shortLabel: "รายได้/ลงทะเบียนร้านค้า",
     defaultCategory: "SHOP_REG",
   },
   SYS_REV_RIDER_REG: {
     icon: Wallet,
-    color: "text-rose-600 bg-rose-50 border-rose-200",
+    color: "#fb7185",
+    bg: "rgba(251, 113, 133, 0.16)",
     shortLabel: "ลงทะเบียนคนส่งสินค้า",
     defaultCategory: "RIDER_REG",
   },
@@ -139,14 +146,307 @@ function getAdminAccountId() {
   return "SUPER_ADMIN";
 }
 
+const styles = {
+  page: {
+    padding: "24px",
+    maxWidth: "1360px",
+    margin: "0 auto",
+    color: "#f8fafc",
+    fontFamily: "'Prompt', 'Sarabun', sans-serif",
+  },
+  header: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "16px",
+    marginBottom: "22px",
+    padding: "18px 22px",
+    borderRadius: "20px",
+    background: "rgba(15, 23, 42, 0.82)",
+    border: "1px solid rgba(148, 163, 184, 0.22)",
+    backdropFilter: "blur(10px)",
+  },
+  headerLeft: {
+    display: "flex",
+    alignItems: "center",
+    gap: "14px",
+  },
+  logoBox: {
+    width: "46px",
+    height: "46px",
+    borderRadius: "14px",
+    background: "linear-gradient(135deg, #059669, #0d9488)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "#fff",
+    boxShadow: "0 8px 20px rgba(5, 150, 105, 0.35)",
+    flexShrink: 0,
+  },
+  title: {
+    margin: 0,
+    fontSize: "22px",
+    fontWeight: 800,
+    color: "#ffffff",
+    background: "transparent",
+  },
+  subtitle: {
+    margin: "3px 0 0",
+    fontSize: "12px",
+    color: "#94a3b8",
+  },
+  btnGroup: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+  },
+  btnPrimary: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    padding: "9px 14px",
+    borderRadius: "12px",
+    border: "none",
+    background: "linear-gradient(135deg, #10b981, #059669)",
+    color: "#fff",
+    fontSize: "12px",
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  btnGold: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    padding: "9px 14px",
+    borderRadius: "12px",
+    border: "1px solid rgba(251, 191, 36, 0.45)",
+    background: "rgba(30, 41, 59, 0.95)",
+    color: "#fcd34d",
+    fontSize: "12px",
+    fontWeight: 700,
+    cursor: "pointer",
+  },
+  btnGhost: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "6px",
+    padding: "9px 14px",
+    borderRadius: "12px",
+    border: "1px solid rgba(148, 163, 184, 0.3)",
+    background: "rgba(30, 41, 59, 0.75)",
+    color: "#e2e8f0",
+    fontSize: "12px",
+    fontWeight: 600,
+    cursor: "pointer",
+  },
+  mainGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
+    gap: "18px",
+    marginBottom: "24px",
+  },
+  escrowCard: (selected) => ({
+    cursor: "pointer",
+    borderRadius: "22px",
+    padding: "22px",
+    background: "linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(6, 78, 59, 0.9))",
+    border: selected
+      ? "2px solid #fbbf24"
+      : "1px solid rgba(251, 191, 36, 0.35)",
+    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.45)",
+    transition: "transform 0.15s ease",
+  }),
+  revenueCard: {
+    borderRadius: "22px",
+    padding: "22px",
+    background: "linear-gradient(135deg, rgba(6, 95, 70, 0.94), rgba(15, 23, 42, 0.94))",
+    border: "1px solid rgba(52, 211, 153, 0.35)",
+    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.45)",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+  },
+  cardTopRow: {
+    display: "flex",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: "10px",
+  },
+  pillAmber: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "5px",
+    padding: "4px 10px",
+    borderRadius: "999px",
+    background: "rgba(245, 158, 11, 0.18)",
+    border: "1px solid rgba(251, 191, 36, 0.35)",
+    color: "#fcd34d",
+    fontSize: "11px",
+    fontWeight: 700,
+  },
+  pillGreen: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "5px",
+    padding: "4px 10px",
+    borderRadius: "999px",
+    background: "rgba(16, 185, 129, 0.2)",
+    border: "1px solid rgba(52, 211, 153, 0.45)",
+    color: "#6ee7b7",
+    fontSize: "11px",
+    fontWeight: 700,
+  },
+  pillRed: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "5px",
+    padding: "4px 10px",
+    borderRadius: "999px",
+    background: "rgba(244, 63, 94, 0.22)",
+    border: "1px solid rgba(251, 113, 133, 0.5)",
+    color: "#fda4af",
+    fontSize: "11px",
+    fontWeight: 700,
+  },
+  bigMoneyGold: {
+    fontSize: "34px",
+    fontWeight: 900,
+    color: "#fcd34d",
+    margin: "4px 0 0",
+    letterSpacing: "-0.5px",
+  },
+  bigMoneyWhite: {
+    fontSize: "34px",
+    fontWeight: 900,
+    color: "#ffffff",
+    margin: "4px 0 0",
+    letterSpacing: "-0.5px",
+  },
+  cardFooter3: {
+    marginTop: "18px",
+    paddingTop: "14px",
+    borderTop: "1px solid rgba(255, 255, 255, 0.12)",
+    display: "grid",
+    gridTemplateColumns: "repeat(3, 1fr)",
+    gap: "10px",
+    fontSize: "12px",
+  },
+  cardFooter2: {
+    marginTop: "18px",
+    paddingTop: "14px",
+    borderTop: "1px solid rgba(255, 255, 255, 0.14)",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "12px",
+    fontSize: "12px",
+  },
+  sectionHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: "12px",
+  },
+  revGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(235px, 1fr))",
+    gap: "14px",
+    marginBottom: "24px",
+  },
+  revItemCard: (active) => ({
+    cursor: "pointer",
+    borderRadius: "18px",
+    padding: "16px",
+    background: active
+      ? "rgba(6, 78, 59, 0.85)"
+      : "rgba(15, 23, 42, 0.85)",
+    border: active
+      ? "2px solid #34d399"
+      : "1px solid rgba(148, 163, 184, 0.22)",
+    backdropFilter: "blur(8px)",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+  }),
+  ledgerBox: {
+    borderRadius: "22px",
+    background: "rgba(15, 23, 42, 0.9)",
+    border: "1px solid rgba(148, 163, 184, 0.24)",
+    overflow: "hidden",
+    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.4)",
+  },
+  filterBar: {
+    padding: "16px 20px",
+    borderBottom: "1px solid rgba(148, 163, 184, 0.18)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+  },
+  filterGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+    gap: "10px",
+  },
+  input: {
+    width: "100%",
+    padding: "9px 12px",
+    borderRadius: "10px",
+    border: "1px solid rgba(148, 163, 184, 0.3)",
+    background: "rgba(30, 41, 59, 0.9)",
+    color: "#f8fafc",
+    fontSize: "12px",
+    outline: "none",
+    boxSizing: "border-box",
+  },
+  table: {
+    width: "100%",
+    borderCollapse: "collapse",
+    fontSize: "12px",
+  },
+  th: {
+    textAlign: "left",
+    padding: "12px 16px",
+    background: "rgba(30, 41, 59, 0.95)",
+    color: "#94a3b8",
+    fontWeight: 700,
+    borderBottom: "1px solid rgba(148, 163, 184, 0.2)",
+    whiteSpace: "nowrap",
+  },
+  td: {
+    padding: "12px 16px",
+    borderBottom: "1px solid rgba(148, 163, 184, 0.1)",
+    verticalAlign: "top",
+    color: "#e2e8f0",
+  },
+  modalOverlay: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 9999,
+    background: "rgba(0, 0, 0, 0.72)",
+    backdropFilter: "blur(4px)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "16px",
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: "460px",
+    borderRadius: "22px",
+    background: "#0f172a",
+    border: "1px solid rgba(148, 163, 184, 0.3)",
+    overflow: "hidden",
+    boxShadow: "0 20px 50px rgba(0, 0, 0, 0.6)",
+    color: "#f8fafc",
+  },
+};
+
 export default function SystemWalletsPage() {
   const today = useMemo(() => getTodayBangkok(), []);
 
-  // ข้อมูลภาพรวม
   const [summary, setSummary] = useState(null);
   const [loadingSummary, setLoadingSummary] = useState(true);
 
-  // ตัวกรองตารางเดินบัญชี
   const [selectedWalletCode, setSelectedWalletCode] = useState("");
   const [directionFilter, setDirectionFilter] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -156,13 +456,11 @@ export default function SystemWalletsPage() {
   const [page, setPage] = useState(0);
   const pageSize = 30;
 
-  // รายการเดินบัญชี
   const [transactions, setTransactions] = useState([]);
   const [totalTx, setTotalTx] = useState(0);
   const [loadingTx, setLoadingTx] = useState(true);
 
-  // Modal บันทึกรายได้ / เบิกถอนรายได้
-  const [recordModal, setRecordModal] = useState(null); // { mode: 'CREDIT' | 'DEBIT', walletCode: string }
+  const [recordModal, setRecordModal] = useState(null);
   const [formWallet, setFormWallet] = useState("SYS_REV_ADS");
   const [formAmount, setFormAmount] = useState("");
   const [formCounterparty, setFormCounterparty] = useState("");
@@ -181,9 +479,7 @@ export default function SystemWalletsPage() {
         `${API_BASE}/api/admin/system-wallets/summary${qs.toString() ? `?${qs}` : ""}`
       );
       const data = await res.json();
-      if (data.success) {
-        setSummary(data);
-      }
+      if (data.success) setSummary(data);
     } catch (err) {
       console.error("Load system wallets summary error:", err);
     } finally {
@@ -240,17 +536,16 @@ export default function SystemWalletsPage() {
       return;
     }
     const now = new Date();
-    const endStr = today;
     if (type === "TODAY") {
-      setStartDate(endStr);
-      setEndDate(endStr);
+      setStartDate(today);
+      setEndDate(today);
     } else if (type === "7D") {
       const d = new Date(now.getTime() - 6 * 86400000);
       setStartDate(d.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" }));
-      setEndDate(endStr);
+      setEndDate(today);
     } else if (type === "MONTH") {
-      setStartDate(`${endStr.slice(0, 7)}-01`);
-      setEndDate(endStr);
+      setStartDate(`${today.slice(0, 7)}-01`);
+      setEndDate(today);
     }
   };
 
@@ -313,7 +608,6 @@ export default function SystemWalletsPage() {
   const revenueWallets = summary?.revenue_wallets || [];
   const periodBreakdown = summary?.period_breakdown || [];
 
-  // ยอดรวมช่วงวันที่ที่เลือกของแต่ละกระเป๋า
   const periodInMap = useMemo(() => {
     const map = {};
     periodBreakdown.forEach((row) => {
@@ -328,160 +622,141 @@ export default function SystemWalletsPage() {
   const totalPages = Math.max(1, Math.ceil(totalTx / pageSize));
 
   return (
-    <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
+    <div style={styles.page}>
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md">
-              <Vault size={22} />
-            </div>
-            <div>
-              <h1 className="text-xl md:text-2xl font-black text-slate-900">
-                กระเป๋าเงินระบบ &amp; กองกลางแพลตฟอร์ม
-              </h1>
-              <p className="text-xs text-slate-500">
-                Super Admin Treasury Ledger • แยกเงินพักกลางลูกค้า (Escrow) ออกจากรายได้บริษัท 100%
-              </p>
-            </div>
+      <div style={styles.header}>
+        <div style={styles.headerLeft}>
+          <div style={styles.logoBox}>
+            <Vault size={24} />
+          </div>
+          <div>
+            <h1 style={styles.title}>กระเป๋าเงินระบบ &amp; กองกลางแพลตฟอร์ม</h1>
+            <p style={styles.subtitle}>
+              Super Admin Treasury Ledger • แยกเงินพักกลางลูกค้า (Escrow) ออกจากรายได้บริษัท 100%
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div style={styles.btnGroup}>
           <button
             type="button"
+            style={styles.btnPrimary}
             onClick={() => openRecordModal("CREDIT", selectedWalletCode)}
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
           >
-            <PlusCircle size={15} />
-            บันทึกรายได้เข้าระบบ
+            <PlusCircle size={15} /> บันทึกรายได้เข้าระบบ
           </button>
           <button
             type="button"
+            style={styles.btnGold}
             onClick={() => openRecordModal("DEBIT", selectedWalletCode)}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition"
           >
-            <MinusCircle size={15} />
-            เบิกถอนรายได้บริษัท
+            <MinusCircle size={15} /> เบิกถอนรายได้บริษัท
           </button>
-          <button
-            type="button"
-            onClick={handleRefreshAll}
-            className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5"
-          >
-            <RefreshCw
-              size={14}
-              className={loadingSummary || loadingTx ? "animate-spin text-emerald-600" : ""}
-            />
-            รีเฟรช
+          <button type="button" style={styles.btnGhost} onClick={handleRefreshAll}>
+            <RefreshCw size={14} /> รีเฟรช
           </button>
         </div>
       </div>
 
       {/* 2 การ์ดหลัก: กองกลาง Escrow vs รายได้สุทธิบริษัท */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* 1. กองกลางพักเงินลูกค้า (SYS_ESCROW_POOL) */}
+      <div style={styles.mainGrid}>
+        {/* กองกลาง Escrow */}
         <div
+          style={styles.escrowCard(selectedWalletCode === "SYS_ESCROW_POOL")}
           onClick={() => {
             setPage(0);
             setSelectedWalletCode((prev) =>
               prev === "SYS_ESCROW_POOL" ? "" : "SYS_ESCROW_POOL"
             );
           }}
-          className={`cursor-pointer rounded-3xl p-5 text-white bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 border transition shadow-lg relative overflow-hidden ${
-            selectedWalletCode === "SYS_ESCROW_POOL"
-              ? "border-amber-400 ring-2 ring-amber-400/40"
-              : "border-slate-800 hover:border-emerald-500/50"
-          }`}
         >
-          <div className="flex items-start justify-between gap-2">
+          <div style={styles.cardTopRow}>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[11px] font-extrabold">
-                <Lock size={12} />
-                ห้ามเบิกเป็นรายได้บริษัท • SYS_ESCROW_POOL
-              </div>
-              <h2 className="text-base font-extrabold text-slate-100 mt-2">
+              <span style={styles.pillAmber}>
+                <Lock size={12} /> ห้ามเบิกเป็นรายได้บริษัท • SYS_ESCROW_POOL
+              </span>
+              <div style={{ fontSize: "16px", fontWeight: 700, color: "#f8fafc", marginTop: "10px" }}>
                 กองกลางพักเงินลูกค้า (Escrow)
-              </h2>
+              </div>
             </div>
 
             {isEscrowBalanced ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold shrink-0">
-                <ShieldCheck size={13} />
-                บัญชีตรง 100%
+              <span style={styles.pillGreen}>
+                <ShieldCheck size={13} /> บัญชีตรง 100%
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[11px] font-extrabold shrink-0 animate-pulse">
-                <AlertTriangle size={13} />
-                ส่วนต่าง ฿{formatMoney(overview.escrow_reconcile_diff)}
+              <span style={styles.pillRed}>
+                <AlertTriangle size={13} /> ส่วนต่าง ฿{formatMoney(overview.escrow_reconcile_diff)}
               </span>
             )}
           </div>
 
-          <div className="mt-4">
-            <div className="text-xs text-slate-400">ยอดเงินพักกลางคงเหลือในระบบ</div>
-            <div className="text-3xl md:text-4xl font-black text-amber-300 tracking-tight mt-0.5">
-              ฿{formatMoney(overview.escrow_balance)}
-            </div>
+          <div style={{ marginTop: "16px" }}>
+            <div style={{ fontSize: "12px", color: "#94a3b8" }}>ยอดเงินพักกลางคงเหลือในระบบ</div>
+            <div style={styles.bigMoneyGold}>฿{formatMoney(overview.escrow_balance)}</div>
           </div>
 
-          <div className="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-3 gap-2 text-xs">
+          <div style={styles.cardFooter3}>
             <div>
-              <div className="text-[10px] text-slate-400">ออเดอร์ค้างพักเงิน</div>
-              <div className="font-black text-white">
-                {overview.actual_held_orders_count || 0} รายการ (฿
-                {formatMoney(overview.actual_held_orders_sum)})
+              <div style={{ fontSize: "11px", color: "#94a3b8" }}>ออเดอร์ค้างพักเงิน</div>
+              <div style={{ fontWeight: 700, color: "#fff", marginTop: "2px" }}>
+                {overview.actual_held_orders_count || 0} รายการ (฿{formatMoney(overview.actual_held_orders_sum)})
               </div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-400">รับพักเข้าสะสม</div>
-              <div className="font-extrabold text-emerald-400">
+              <div style={{ fontSize: "11px", color: "#94a3b8" }}>รับพักเข้าสะสม</div>
+              <div style={{ fontWeight: 700, color: "#34d399", marginTop: "2px" }}>
                 +฿{formatMoney(escrowWallet?.total_in)}
               </div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-400">คืน/โอนออกสะสม</div>
-              <div className="font-extrabold text-rose-300">
+              <div style={{ fontSize: "11px", color: "#94a3b8" }}>คืน/โอนออกสะสม</div>
+              <div style={{ fontWeight: 700, color: "#fda4af", marginTop: "2px" }}>
                 -฿{formatMoney(escrowWallet?.total_out)}
               </div>
             </div>
           </div>
         </div>
 
-        {/* 2. รายได้รวมของแพลตฟอร์มทุกหมวด (7 กระเป๋ารายได้) */}
-        <div className="rounded-3xl p-5 text-white bg-gradient-to-br from-emerald-800 via-teal-800 to-slate-900 border border-emerald-700/60 shadow-lg flex flex-col justify-between">
-          <div className="flex items-start justify-between gap-2">
+        {/* รายได้รวม 7 หมวด */}
+        <div style={styles.revenueCard}>
+          <div style={styles.cardTopRow}>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-100 text-[11px] font-extrabold">
-                <TrendingUp size={12} />
-                PLATFORM REVENUE • 7 หมวดรายได้
-              </div>
-              <h2 className="text-base font-extrabold text-white mt-2">
+              <span style={styles.pillGreen}>
+                <TrendingUp size={12} /> PLATFORM REVENUE • 7 หมวดรายได้
+              </span>
+              <div style={{ fontSize: "16px", fontWeight: 700, color: "#ffffff", marginTop: "10px" }}>
                 รายได้คงเหลือแพลตฟอร์ม (พร้อมเบิกถอน)
-              </h2>
+              </div>
             </div>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-black/20 text-emerald-100">
+            <span
+              style={{
+                fontSize: "11px",
+                padding: "4px 10px",
+                borderRadius: "999px",
+                background: "rgba(0,0,0,0.25)",
+                color: "#a7f3d0",
+              }}
+            >
               {startDate && endDate ? `${startDate} ถึง ${endDate}` : "อัปเดตเรียลไทม์"}
             </span>
           </div>
 
-          <div className="mt-4">
-            <div className="text-xs text-emerald-200/90">ยอดรายได้สุทธิคงเหลือรวม 7 กระเป๋า</div>
-            <div className="text-3xl md:text-4xl font-black text-white tracking-tight mt-0.5">
-              ฿{formatMoney(overview.total_revenue_balance)}
-            </div>
+          <div style={{ marginTop: "16px" }}>
+            <div style={{ fontSize: "12px", color: "#a7f3d0" }}>ยอดรายได้สุทธิคงเหลือรวม 7 กระเป๋า</div>
+            <div style={styles.bigMoneyWhite}>฿{formatMoney(overview.total_revenue_balance)}</div>
           </div>
 
-          <div className="mt-4 pt-3.5 border-t border-white/15 grid grid-cols-2 gap-3 text-xs">
+          <div style={styles.cardFooter2}>
             <div>
-              <div className="text-[10px] text-emerald-200/80">รายได้เข้ารวมตลอดกาล (All-Time)</div>
-              <div className="font-black text-amber-300 text-sm">
+              <div style={{ fontSize: "11px", color: "#a7f3d0" }}>รายได้เข้ารวมตลอดกาล (All-Time)</div>
+              <div style={{ fontWeight: 800, color: "#fcd34d", fontSize: "14px", marginTop: "2px" }}>
                 +฿{formatMoney(overview.total_revenue_all_time)}
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-[10px] text-emerald-200/80">สถานะการกรองปัจจุบัน</div>
-              <div className="font-bold text-white truncate">
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: "11px", color: "#a7f3d0" }}>ตัวกรองตารางปัจจุบัน</div>
+              <div style={{ fontWeight: 700, color: "#fff", marginTop: "2px" }}>
                 {selectedWalletCode
                   ? WALLET_META[selectedWalletCode]?.shortLabel || selectedWalletCode
                   : "แสดงทุกกระเป๋าเงิน (8 ใบ)"}
@@ -491,101 +766,132 @@ export default function SystemWalletsPage() {
         </div>
       </div>
 
-      {/* การ์ดแยก 7 กระเป๋ารายได้ (คลิกเพื่อกรองตารางด้านล่างได้ทันที) */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black text-slate-800 flex items-center gap-2">
-            <Wallet size={16} className="text-emerald-600" />
-            กระเป๋ารายได้แยกตามแหล่งที่มา (คลิกที่การ์ดเพื่อดูประวัติเฉพาะหมวด)
-          </h3>
-          {selectedWalletCode && (
-            <button
-              type="button"
-              onClick={() => {
-                setPage(0);
-                setSelectedWalletCode("");
-              }}
-              className="text-xs font-bold text-rose-600 hover:underline"
-            >
-              ล้างตัวกรองกระเป๋า (ดูทั้งหมด)
-            </button>
-          )}
+      {/* การ์ดแยก 7 กระเป๋ารายได้ */}
+      <div style={styles.sectionHeader}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "14px", fontWeight: 800 }}>
+          <Wallet size={17} color="#34d399" />
+          <span>กระเป๋ารายได้แยกตามแหล่งที่มา (คลิกที่การ์ดเพื่อกรองตารางด้านล่าง)</span>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {revenueWallets.map((w) => {
-            const meta = WALLET_META[w.wallet_code] || {
-              icon: Wallet,
-              color: "text-slate-600 bg-slate-100 border-slate-200",
-              shortLabel: w.wallet_name,
-            };
-            const Icon = meta.icon;
-            const active = selectedWalletCode === w.wallet_code;
-            const periodIn = periodInMap[w.wallet_code] || 0;
-
-            return (
-              <div
-                key={w.wallet_code}
-                onClick={() => {
-                  setPage(0);
-                  setSelectedWalletCode((prev) =>
-                    prev === w.wallet_code ? "" : w.wallet_code
-                  );
-                }}
-                className={`cursor-pointer rounded-2xl p-4 bg-white border transition flex flex-col justify-between ${
-                  active
-                    ? "border-emerald-600 ring-2 ring-emerald-500/25 shadow-md"
-                    : "border-slate-200 hover:border-emerald-300 shadow-xs"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className={`p-2 rounded-xl border ${meta.color}`}>
-                    <Icon size={17} />
-                  </div>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    {w.wallet_code.replace("SYS_REV_", "")}
-                  </span>
-                </div>
-
-                <div className="mt-3">
-                  <div className="text-xs font-extrabold text-slate-700 line-clamp-1">
-                    {w.wallet_name}
-                  </div>
-                  <div className="text-xl font-black text-slate-900 mt-0.5">
-                    ฿{formatMoney(w.balance)}
-                  </div>
-                </div>
-
-                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-500">
-                    สะสม: <b className="text-emerald-700">฿{formatMoney(w.total_in)}</b>
-                  </span>
-                  <span className="font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-md">
-                    ช่วงนี้ +฿{formatMoney(periodIn)}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {selectedWalletCode && (
+          <button
+            type="button"
+            onClick={() => {
+              setPage(0);
+              setSelectedWalletCode("");
+            }}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: "#fb7185",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer",
+              textDecoration: "underline",
+            }}
+          >
+            ล้างตัวกรองกระเป๋า (ดูทั้งหมด)
+          </button>
+        )}
       </div>
 
-      {/* แถบตัวกรอง + ตารางประวัติเดินบัญชีระบบ (Append-Only Ledger) */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Filter size={16} className="text-emerald-600" />
-              <span className="font-black text-sm text-slate-900">
+      <div style={styles.revGrid}>
+        {revenueWallets.map((w) => {
+          const meta = WALLET_META[w.wallet_code] || {
+            icon: Wallet,
+            color: "#94a3b8",
+            bg: "rgba(148,163,184,0.15)",
+            shortLabel: w.wallet_name,
+          };
+          const Icon = meta.icon;
+          const active = selectedWalletCode === w.wallet_code;
+          const periodIn = periodInMap[w.wallet_code] || 0;
+
+          return (
+            <div
+              key={w.wallet_code}
+              style={styles.revItemCard(active)}
+              onClick={() => {
+                setPage(0);
+                setSelectedWalletCode((prev) =>
+                  prev === w.wallet_code ? "" : w.wallet_code
+                );
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "10px",
+                    background: meta.bg,
+                    color: meta.color,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icon size={18} />
+                </div>
+                <span style={{ fontSize: "10px", fontFamily: "monospace", color: "#64748b" }}>
+                  {w.wallet_code.replace("SYS_REV_", "")}
+                </span>
+              </div>
+
+              <div style={{ marginTop: "12px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, color: "#cbd5e1" }}>
+                  {w.wallet_name}
+                </div>
+                <div style={{ fontSize: "22px", fontWeight: 900, color: "#ffffff", marginTop: "2px" }}>
+                  ฿{formatMoney(w.balance)}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  marginTop: "12px",
+                  paddingTop: "8px",
+                  borderTop: "1px solid rgba(148,163,184,0.14)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "11px",
+                }}
+              >
+                <span style={{ color: "#94a3b8" }}>
+                  สะสม: <b style={{ color: "#34d399" }}>฿{formatMoney(w.total_in)}</b>
+                </span>
+                <span style={{ color: "#5eead4", fontWeight: 700 }}>
+                  ช่วงนี้ +฿{formatMoney(periodIn)}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* สมุดบัญชีเดินสะพัดระบบ (Append-Only Ledger) */}
+      <div style={styles.ledgerBox}>
+        <div style={styles.filterBar}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <Filter size={16} color="#34d399" />
+              <span style={{ fontWeight: 800, fontSize: "14px" }}>
                 สมุดบัญชีเดินสะพัดระบบ (Append-Only Ledger)
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold">
+              <span
+                style={{
+                  padding: "2px 10px",
+                  borderRadius: "999px",
+                  background: "rgba(51, 65, 85, 0.9)",
+                  color: "#cbd5e1",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                }}
+              >
                 {totalTx.toLocaleString()} รายการ
               </span>
             </div>
 
-            {/* ปุ่มเลือกช่วงเวลาด่วน */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               {[
                 { id: "ALL", label: "ทั้งหมด" },
                 { id: "TODAY", label: "วันนี้" },
@@ -596,7 +902,16 @@ export default function SystemWalletsPage() {
                   key={b.id}
                   type="button"
                   onClick={() => applyQuickRange(b.id)}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-bold"
+                  style={{
+                    padding: "5px 11px",
+                    borderRadius: "8px",
+                    border: "1px solid rgba(148, 163, 184, 0.3)",
+                    background: "rgba(30, 41, 59, 0.9)",
+                    color: "#e2e8f0",
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
                 >
                   {b.label}
                 </button>
@@ -604,15 +919,14 @@ export default function SystemWalletsPage() {
             </div>
           </div>
 
-          {/* แถวช่องกรองละเอียด */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+          <div style={styles.filterGrid}>
             <select
               value={selectedWalletCode}
               onChange={(e) => {
                 setPage(0);
                 setSelectedWalletCode(e.target.value);
               }}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-700"
+              style={styles.input}
             >
               <option value="">ทุกกระเป๋าเงินระบบ (8 ใบ)</option>
               <option value="SYS_ESCROW_POOL">กองกลางพักเงินลูกค้า (Escrow)</option>
@@ -629,15 +943,14 @@ export default function SystemWalletsPage() {
                 setPage(0);
                 setDirectionFilter(e.target.value);
               }}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-700"
+              style={styles.input}
             >
               <option value="">ทุกทิศทาง (เข้า &amp; ออก)</option>
               <option value="CREDIT">เงินเข้า (+ CREDIT)</option>
               <option value="DEBIT">เงินออก / คืนเงิน (- DEBIT)</option>
             </select>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
-              <Calendar size={14} className="text-slate-400 shrink-0" />
+            <div style={{ position: "relative" }}>
               <input
                 type="date"
                 value={startDate}
@@ -645,12 +958,11 @@ export default function SystemWalletsPage() {
                   setPage(0);
                   setStartDate(e.target.value);
                 }}
-                className="bg-transparent w-full text-xs font-bold text-slate-700 outline-none"
+                style={styles.input}
               />
             </div>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
-              <Calendar size={14} className="text-slate-400 shrink-0" />
+            <div style={{ position: "relative" }}>
               <input
                 type="date"
                 value={endDate}
@@ -658,7 +970,7 @@ export default function SystemWalletsPage() {
                   setPage(0);
                   setEndDate(e.target.value);
                 }}
-                className="bg-transparent w-full text-xs font-bold text-slate-700 outline-none"
+                style={styles.input}
               />
             </div>
 
@@ -668,115 +980,117 @@ export default function SystemWalletsPage() {
                 setPage(0);
                 setSearchQuery(searchInput);
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white focus-within:border-emerald-500"
+              style={{ display: "flex", gap: "6px" }}
             >
-              <Search size={14} className="text-slate-400 shrink-0" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="ค้นหาออเดอร์ / อ้างอิง / ชื่อ..."
-                className="w-full text-xs outline-none"
+                style={styles.input}
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    setSearchQuery("");
-                    setPage(0);
-                  }}
-                  className="text-slate-400 hover:text-slate-600"
-                >
-                  <X size={13} />
-                </button>
-              )}
+              <button
+                type="submit"
+                style={{
+                  padding: "0 12px",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "#10b981",
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                <Search size={14} />
+              </button>
             </form>
           </div>
         </div>
 
         {/* ตารางรายการ */}
-        <div className="overflow-x-auto">
+        <div style={{ overflowX: "auto" }}>
           {loadingTx ? (
-            <div className="py-16 flex flex-col items-center gap-2 text-slate-400">
-              <Loader2 size={28} className="animate-spin text-emerald-600" />
-              <span className="text-xs font-bold">กำลังโหลดสมุดบัญชีระบบ...</span>
+            <div style={{ padding: "50px 0", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>
+              <Loader2 size={24} style={{ marginBottom: "6px" }} />
+              <div>กำลังโหลดสมุดบัญชีระบบ...</div>
             </div>
           ) : transactions.length === 0 ? (
-            <div className="py-16 text-center text-slate-400 text-xs font-bold">
+            <div style={{ padding: "50px 0", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>
               ไม่พบรายการเดินบัญชีตามเงื่อนไขที่เลือก
             </div>
           ) : (
-            <table className="w-full text-left border-collapse text-xs">
+            <table style={styles.table}>
               <thead>
-                <tr className="bg-slate-50 text-slate-500 font-extrabold border-b border-slate-200">
-                  <th className="py-3 px-4">วัน-เวลา</th>
-                  <th className="py-3 px-4">กระเป๋า / หมวดหมู่</th>
-                  <th className="py-3 px-4">รายละเอียด &amp; อ้างอิง</th>
-                  <th className="py-3 px-4">คู่รายการ</th>
-                  <th className="py-3 px-4 text-right">จำนวนเงิน</th>
-                  <th className="py-3 px-4 text-right">คงเหลือหลังทำรายการ</th>
+                <tr>
+                  <th style={styles.th}>วัน-เวลา</th>
+                  <th style={styles.th}>กระเป๋า / หมวดหมู่</th>
+                  <th style={styles.th}>รายละเอียด &amp; อ้างอิง</th>
+                  <th style={styles.th}>คู่รายการ</th>
+                  <th style={{ ...styles.th, textAlign: "right" }}>จำนวนเงิน</th>
+                  <th style={{ ...styles.th, textAlign: "right" }}>คงเหลือหลังทำรายการ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {transactions.map((tx) => {
                   const isCredit = tx.direction === "CREDIT";
                   const isEscrow = tx.wallet_code === "SYS_ESCROW_POOL";
                   return (
-                    <tr key={tx.sys_tx_id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">
+                    <tr key={tx.sys_tx_id}>
+                      <td style={{ ...styles.td, whiteSpace: "nowrap", color: "#94a3b8" }}>
                         {formatThaiDateTime(tx.created_at)}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                              isEscrow
-                                ? "bg-slate-900 text-amber-300"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            }`}
-                          >
-                            {WALLET_META[tx.wallet_code]?.shortLabel || tx.wallet_name}
-                          </span>
-                        </div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 font-bold">
+                      <td style={styles.td}>
+                        <span
+                          style={{
+                            display: "inline-block",
+                            padding: "2px 9px",
+                            borderRadius: "999px",
+                            fontSize: "10px",
+                            fontWeight: 800,
+                            background: isEscrow
+                              ? "rgba(245, 158, 11, 0.2)"
+                              : "rgba(16, 185, 129, 0.2)",
+                            color: isEscrow ? "#fcd34d" : "#6ee7b7",
+                          }}
+                        >
+                          {WALLET_META[tx.wallet_code]?.shortLabel || tx.wallet_name}
+                        </span>
+                        <div style={{ fontSize: "11px", color: "#94a3b8", marginTop: "4px" }}>
                           {CATEGORY_LABELS[tx.category] || tx.category}
                         </div>
                       </td>
-                      <td className="py-3 px-4 max-w-xs">
-                        <div className="font-bold text-slate-800">{tx.description || "-"}</div>
-                        <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                      <td style={{ ...styles.td, maxWidth: "320px" }}>
+                        <div style={{ fontWeight: 700, color: "#f8fafc" }}>{tx.description || "-"}</div>
+                        <div style={{ fontSize: "10px", fontFamily: "monospace", color: "#64748b", marginTop: "3px" }}>
                           {tx.tx_ref}
                           {tx.order_no ? ` • #${tx.order_no}` : ""}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-slate-600">
-                        <div className="font-bold text-slate-700">
-                          {tx.counterparty_name || "-"}
-                        </div>
+                      <td style={styles.td}>
+                        <div style={{ fontWeight: 600 }}>{tx.counterparty_name || "-"}</div>
                         {tx.created_by && (
-                          <div className="text-[10px] text-slate-400">โดย: {tx.created_by}</div>
+                          <div style={{ fontSize: "10px", color: "#64748b" }}>โดย: {tx.created_by}</div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div
-                          className={`inline-flex items-center gap-1 font-black text-sm ${
-                            isCredit ? "text-emerald-600" : "text-rose-600"
-                          }`}
+                      <td style={{ ...styles.td, textAlign: "right", whiteSpace: "nowrap" }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontWeight: 800,
+                            fontSize: "14px",
+                            color: isCredit ? "#34d399" : "#fb7185",
+                          }}
                         >
-                          {isCredit ? (
-                            <ArrowDownLeft size={14} />
-                          ) : (
-                            <ArrowUpRight size={14} />
-                          )}
+                          {isCredit ? <ArrowDownLeft size={14} /> : <ArrowUpRight size={14} />}
                           {isCredit ? "+" : "-"}฿{formatMoney(tx.amount)}
-                        </div>
+                        </span>
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="font-extrabold text-slate-800">
+                      <td style={{ ...styles.td, textAlign: "right", whiteSpace: "nowrap" }}>
+                        <div style={{ fontWeight: 700, color: "#ffffff" }}>
                           ฿{formatMoney(tx.balance_after)}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div style={{ fontSize: "10px", color: "#64748b" }}>
                           ก่อนหน้า ฿{formatMoney(tx.balance_before)}
                         </div>
                       </td>
@@ -790,26 +1104,37 @@ export default function SystemWalletsPage() {
 
         {/* Pagination */}
         {totalTx > pageSize && (
-          <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+          <div
+            style={{
+              padding: "12px 18px",
+              borderTop: "1px solid rgba(148,163,184,0.18)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: "12px",
+              color: "#94a3b8",
+            }}
+          >
             <span>
-              หน้า <b>{page + 1}</b> / {totalPages} (ทั้งหมด {totalTx.toLocaleString()} รายการ)
+              หน้า <b style={{ color: "#fff" }}>{page + 1}</b> / {totalPages} (ทั้งหมด{" "}
+              {totalTx.toLocaleString()} รายการ)
             </span>
-            <div className="flex items-center gap-1.5">
+            <div style={{ display: "flex", gap: "6px" }}>
               <button
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="p-1.5 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50"
+                style={styles.btnGhost}
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={15} />
               </button>
               <button
                 type="button"
                 disabled={page + 1 >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="p-1.5 rounded-lg border border-slate-200 disabled:opacity-40 hover:bg-slate-50"
+                style={styles.btnGhost}
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={15} />
               </button>
             </div>
           </div>
@@ -818,29 +1143,28 @@ export default function SystemWalletsPage() {
 
       {/* Modal บันทึกรายได้เข้าระบบ / เบิกถอนรายได้บริษัท */}
       {recordModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => !submitting && setRecordModal(null)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div style={styles.modalOverlay} onClick={() => !submitting && setRecordModal(null)}>
+          <div style={styles.modalCard} onClick={(e) => e.stopPropagation()}>
             <div
-              className={`px-5 py-4 text-white flex items-center justify-between ${
-                recordModal.mode === "CREDIT"
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-700"
-                  : "bg-gradient-to-r from-slate-900 to-slate-800"
-              }`}
+              style={{
+                padding: "16px 20px",
+                background:
+                  recordModal.mode === "CREDIT"
+                    ? "linear-gradient(135deg, #059669, #0d9488)"
+                    : "linear-gradient(135deg, #1e293b, #0f172a)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
             >
-              <div className="font-black text-base flex items-center gap-2">
+              <div style={{ fontWeight: 800, fontSize: "15px", display: "flex", alignItems: "center", gap: "8px" }}>
                 {recordModal.mode === "CREDIT" ? (
                   <>
                     <PlusCircle size={18} /> บันทึกรายได้เข้าระบบ
                   </>
                 ) : (
                   <>
-                    <MinusCircle size={18} className="text-amber-300" /> เบิกถอนรายได้แพลตฟอร์ม
+                    <MinusCircle size={18} color="#fcd34d" /> เบิกถอนรายได้แพลตฟอร์ม
                   </>
                 )}
               </div>
@@ -848,21 +1172,21 @@ export default function SystemWalletsPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => setRecordModal(null)}
-                className="p-1 rounded-full hover:bg-white/15"
+                style={{ background: "transparent", border: "none", color: "#fff", cursor: "pointer" }}
               >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitRecord} className="p-5 space-y-4 text-xs">
+            <form onSubmit={handleSubmitRecord} style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
               <div>
-                <label className="block font-extrabold text-slate-700 mb-1">
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "6px", color: "#cbd5e1" }}>
                   เลือกกระเป๋ารายได้ (ห้ามยุ่งกับกองกลาง Escrow)
                 </label>
                 <select
                   value={formWallet}
                   onChange={(e) => setFormWallet(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-800"
+                  style={styles.input}
                 >
                   {revenueWallets.map((w) => (
                     <option key={w.wallet_code} value={w.wallet_code}>
@@ -873,7 +1197,7 @@ export default function SystemWalletsPage() {
               </div>
 
               <div>
-                <label className="block font-extrabold text-slate-700 mb-1">
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "6px", color: "#cbd5e1" }}>
                   จำนวนเงิน (บาท)
                 </label>
                 <input
@@ -884,12 +1208,12 @@ export default function SystemWalletsPage() {
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
                   placeholder="เช่น 1500.00"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-black text-base text-slate-900"
+                  style={{ ...styles.input, fontSize: "16px", fontWeight: 800 }}
                 />
               </div>
 
               <div>
-                <label className="block font-extrabold text-slate-700 mb-1">
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "6px", color: "#cbd5e1" }}>
                   {recordModal.mode === "CREDIT"
                     ? "ชื่อผู้ชำระเงิน / ร้านค้า / คู่ค้า"
                     : "บัญชีปลายทาง / ผู้รับเบิก"}
@@ -903,12 +1227,12 @@ export default function SystemWalletsPage() {
                       ? "เช่น ร้านส้มตำ ยำบ้านนา (ค่าโฆษณาแบนเนอร์)"
                       : "เช่น บัญชีบริษัท Banrao (กสิกรไทย xxx-x-xxxxx-x)"
                   }
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-medium"
+                  style={styles.input}
                 />
               </div>
 
               <div>
-                <label className="block font-extrabold text-slate-700 mb-1">
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "6px", color: "#cbd5e1" }}>
                   รายละเอียดหลักฐานบัญชี *
                 </label>
                 <textarea
@@ -917,29 +1241,29 @@ export default function SystemWalletsPage() {
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="ระบุเหตุผล เลขใบเสร็จ หรือรอบบัญชีให้ตรวจสอบย้อนหลังได้"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-medium"
+                  style={styles.input}
                 />
               </div>
 
-              <div className="flex gap-2 pt-2">
+              <div style={{ display: "flex", gap: "10px", marginTop: "6px" }}>
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => setRecordModal(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-slate-50"
+                  style={{ ...styles.btnGhost, flex: 1, justifyContent: "center" }}
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className={`flex-1 py-2.5 rounded-xl font-black text-white flex items-center justify-center gap-1.5 ${
-                    recordModal.mode === "CREDIT"
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-slate-900 hover:bg-slate-800"
-                  }`}
+                  style={{
+                    ...(recordModal.mode === "CREDIT" ? styles.btnPrimary : styles.btnGold),
+                    flex: 1,
+                    justifyContent: "center",
+                  }}
                 >
-                  {submitting && <Loader2 size={15} className="animate-spin" />}
+                  {submitting && <Loader2 size={14} />}
                   {recordModal.mode === "CREDIT" ? "ยืนยันรับเงินเข้าระบบ" : "ยืนยันเบิกถอนรายได้"}
                 </button>
               </div>
