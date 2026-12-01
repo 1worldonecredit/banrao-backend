@@ -65,7 +65,7 @@ function App() {
            <Route path="/premium-numbers" element={<PremiumNumberManager/>} />
            <Route path="/system-wallets" element={<SystemWalletsPage />} />
            <Route path="/shop-requests-report" element={<ShopRequestsReportPage />} />
-           <Route path="/admin/committee-tabs" element={<CommitteeTabsAdmin />} />
+           <Route path="/committee-tabs" element={<CommitteeTabsAdmin />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
