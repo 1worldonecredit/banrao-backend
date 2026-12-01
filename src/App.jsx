@@ -21,6 +21,7 @@ import CompanyProfileManager from './pages/CompanyProfileManager';
 import LegalDocumentManager from './pages/LegalDocumentManager';
 import PremiumNumberManager from './pages/PremiumNumberManager';
 import SystemWalletsPage from "./pages/SystemWalletsPage";
+import ShopRequestsReportPage from "./pages/ShopRequestsReportPage";
 // เช็กว่าล็อกอินแล้วหรือยัง   BankAndReceiptManager
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('token');
@@ -61,6 +62,7 @@ function App() {
            <Route path="/legal-documents" element={<LegalDocumentManager/>} />
            <Route path="/premium-numbers" element={<PremiumNumberManager/>} />
            <Route path="/system-wallets" element={<SystemWalletsPage />} />
+           <Route path="/shop-requests-report" element={<ShopRequestsReportPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
