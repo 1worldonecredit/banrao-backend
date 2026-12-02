@@ -534,7 +534,7 @@ const AdminVillageMaster = () => {
           </form>
         </div>
       )}
-     <TambonProgressTracker tambonId={selectedTambon} />
+        {/*<TambonProgressTracker tambonId={selectedTambon} />  */} 
     </div>
   );
 };
