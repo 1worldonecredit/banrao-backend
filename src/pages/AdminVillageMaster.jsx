@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Save, MapPin, ListPlus, Pencil, Check, X } from 'lucide-react';
+import TambonProgressTracker from "../components/TambonProgressTracker";
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.banrao.life';
 
@@ -533,6 +534,7 @@ const AdminVillageMaster = () => {
           </form>
         </div>
       )}
+      <TambonProgressTracker tambonId={selectedTambon} tambonName={selectedTambonName} />
     </div>
   );
 };
