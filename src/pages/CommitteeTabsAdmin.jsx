@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Plus, Pencil, Trash2, Search, RefreshCw, FolderTree, X, Check } from "lucide-react";
 import VillageCommitteesPanel from "../components/VillageCommitteesPanel";
+import TambonProgressTracker from "../components/TambonProgressTracker";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://api.banrao.life";
 
@@ -730,6 +731,8 @@ export default function CommitteeTabsAdmin() {
           </form>
         </div>
       )}
+
+      <TambonProgressTracker />
     </div>
   );
 }

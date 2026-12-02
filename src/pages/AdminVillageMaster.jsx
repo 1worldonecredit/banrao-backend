@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Save, MapPin, ListPlus, Pencil, Check, X } from 'lucide-react';
-import TambonProgressTracker from "../components/TambonProgressTracker";
+
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.banrao.life';
 
@@ -280,7 +280,15 @@ const AdminVillageMaster = () => {
   };
 
   return (
-    <div style={{ maxWidth: '1150px', margin: '0 auto', padding: '24px 16px' }}>
+      <div
+  style={{
+    width: "100%",
+    maxWidth: "100%",
+    overflowX: "hidden",
+    boxSizing: "border-box",
+    paddingBottom: "32px",
+  }}
+>
       <div style={{
         backgroundColor: 'rgba(255, 255, 255, 0.88)',
         backdropFilter: 'blur(16px)',
@@ -534,7 +542,7 @@ const AdminVillageMaster = () => {
           </form>
         </div>
       )}
-        {/*<TambonProgressTracker tambonId={selectedTambon} />  */} 
+       
     </div>
   );
 };
