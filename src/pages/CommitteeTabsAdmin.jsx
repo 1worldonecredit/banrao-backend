@@ -464,20 +464,18 @@ export default function CommitteeTabsAdmin() {
         }}
       >
         <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
-          <thead>
+        <thead>
             <tr
               style={{
                 background: "rgba(30, 41, 59, 0.98)",
                 borderBottom: "1px solid rgba(251, 191, 36, 0.4)",
-                color: "#fbbf24",
-                fontWeight: 800,
               }}
             >
-              <th style={{ padding: "14px 16px", width: "44px" }}></th>
-              <th style={{ padding: "14px 16px" }}>หมู่บ้าน</th>
-              <th style={{ padding: "14px 16px" }}>พื้นที่ (ตำบล / อำเภอ / จังหวัด)</th>
-              <th style={{ padding: "14px 16px", textAlign: "center" }}>ผังที่เปิดใช้งาน</th>
-              <th style={{ padding: "14px 16px", textAlign: "right" }}>จัดการ</th>
+              <th style={{ padding: "14px 16px", width: "44px", color: "#fbbf24", fontWeight: 800 }}></th>
+              <th style={{ padding: "14px 16px", color: "#fbbf24", fontWeight: 800 }}>หมู่บ้าน</th>
+              <th style={{ padding: "14px 16px", color: "#fbbf24", fontWeight: 800 }}>พื้นที่ (ตำบล / อำเภอ / จังหวัด)</th>
+              <th style={{ padding: "14px 16px", textAlign: "center", color: "#fbbf24", fontWeight: 800 }}>ผังที่เปิดใช้งาน</th>
+              <th style={{ padding: "14px 16px", textAlign: "right", color: "#fbbf24", fontWeight: 800 }}>จัดการ</th>
             </tr>
           </thead>
           <tbody>
