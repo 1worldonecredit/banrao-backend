@@ -22,9 +22,10 @@ import LegalDocumentManager from './pages/LegalDocumentManager';
 import PremiumNumberManager from './pages/PremiumNumberManager';
 import SystemWalletsPage from "./pages/SystemWalletsPage";
 import ShopRequestsReportPage from "./pages/ShopRequestsReportPage";
-
 import CommitteeTabsAdmin from "./pages/CommitteeTabsAdmin";
-// เช็กว่าล็อกอินแล้วหรือยัง   BankAndReceiptManager
+import PwaInstallModal from "./components/PwaInstallModal";
+
+// เช็กว่าล็อกอินแล้วหรือยัง
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('token');
   if (!token) return <Navigate to="/login" replace />;
@@ -34,6 +35,9 @@ const ProtectedRoute = ({ children }) => {
 function App() {
   return (
     <BrowserRouter>
+      {/* Popup แนะนำแอป Admin + ยอมรับเงื่อนไขการติดตั้ง */}
+      <PwaInstallModal />
+
       <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -48,8 +52,8 @@ function App() {
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="profile" element={<Profile />} />
-          <Route path="users" element={<UserManagement/>} />
-          <Route path="admin-menus" element={<AdminMenuManagement/>} />
+          <Route path="users" element={<UserManagement />} />
+          <Route path="admin-menus" element={<AdminMenuManagement />} />
           <Route path="/data-inspector" element={<UserDataInspector />} />
           <Route path="/frontend-menus" element={<FrontendMenuManagement />} />
           <Route path="/org-structure" element={<OrgStructureManagement />} />
@@ -57,15 +61,15 @@ function App() {
           <Route path="/permission-matrix" element={<PermissionMatrix />} />
           <Route path="/staff-management" element={<StaffManagement />} />
           <Route path="/packages" element={<SuperAdminPackages />} />
-           <Route path="/bank-and-receipt-manager" element={<BankAndReceiptManager />} />
-           <Route path="bank-reconciliation" element={<BankReconciliationPage/>} />
-           <Route path="/slip-reconcile-manager" element={<SlipReconcileManager />} />
-           <Route path="/company-profile" element={<CompanyProfileManager />} />
-           <Route path="/legal-documents" element={<LegalDocumentManager/>} />
-           <Route path="/premium-numbers" element={<PremiumNumberManager/>} />
-           <Route path="/system-wallets" element={<SystemWalletsPage />} />
-           <Route path="/shop-requests-report" element={<ShopRequestsReportPage />} />
-           <Route path="/committee-tabs" element={<CommitteeTabsAdmin />} />
+          <Route path="/bank-and-receipt-manager" element={<BankAndReceiptManager />} />
+          <Route path="bank-reconciliation" element={<BankReconciliationPage />} />
+          <Route path="/slip-reconcile-manager" element={<SlipReconcileManager />} />
+          <Route path="/company-profile" element={<CompanyProfileManager />} />
+          <Route path="/legal-documents" element={<LegalDocumentManager />} />
+          <Route path="/premium-numbers" element={<PremiumNumberManager />} />
+          <Route path="/system-wallets" element={<SystemWalletsPage />} />
+          <Route path="/shop-requests-report" element={<ShopRequestsReportPage />} />
+          <Route path="/committee-tabs" element={<CommitteeTabsAdmin />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
