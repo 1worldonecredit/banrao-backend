@@ -1,13 +1,117 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Image as ImageIcon, MessageSquare, Volume2, Plus, Trash2, Save,
-  Upload, CheckCircle2, XCircle, Sparkles, Bell, Code2, RefreshCw, Play, Square
+  Image as ImageIcon, Volume2, Trash2, Save,
+  Upload, Sparkles, Bell, Code2, RefreshCw, Play, Square, Calendar, X
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.banrao.life';
 
-// 🔧 หาก Route อัปโหลดรูปขึ้น Cloudflare R2 ใน banrao_api ใช้ชื่ออื่น แก้ตรงนี้จุดเดียวครับ
-const R2_UPLOAD_ENDPOINT = '/api/upload';
+// =========================================================================
+// 🔧 แก้ชื่อ Route อัปโหลดรูปขึ้น Cloudflare R2 ให้ตรงกับที่มีใน banrao_api/server.js
+// (ค้นหาคำว่า upload หรือ PutObjectCommand ใน server.js แล้วนำมาใส่ตรงนี้ครับ)
+// =========================================================================
+const R2_UPLOAD_ENDPOINT = '/api/upload-image';
+
+const THAI_MONTHS = [
+  { value: 1, label: 'ม.ค.' },
+  { value: 2, label: 'ก.พ.' },
+  { value: 3, label: 'มี.ค.' },
+  { value: 4, label: 'เม.ย.' },
+  { value: 5, label: 'พ.ค.' },
+  { value: 6, label: 'มิ.ย.' },
+  { value: 7, label: 'ก.ค.' },
+  { value: 8, label: 'ส.ค.' },
+  { value: 9, label: 'ก.ย.' },
+  { value: 10, label: 'ต.ค.' },
+  { value: 11, label: 'พ.ย.' },
+  { value: 12, label: 'ธ.ค.' }
+];
+
+const CURRENT_BE_YEAR = new Date().getFullYear() + 543;
+const BE_YEARS = Array.from({ length: 8 }, (_, i) => CURRENT_BE_YEAR - 1 + i);
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+
+// ตัวช่วยแปลง ISO Date -> ข้อความวันที่ไทย (เช่น 5 ธ.ค. 2569)
+const formatThaiDate = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const day = d.getDate();
+  const month = THAI_MONTHS[d.getMonth()]?.label || '';
+  const yearBE = d.getFullYear() + 543;
+  return `${day} ${month} ${yearBE}`;
+};
+
+// คอมโพเนนต์เลือกวันที่แบบไทย (วัน / เดือนไทย / ปี พ.ศ.)
+const ThaiDatePicker = ({ label, value, onChange, defaultTime = '00:00' }) => {
+  const parsed = value ? new Date(value) : null;
+  const isValid = parsed && !Number.isNaN(parsed.getTime());
+
+  const day = isValid ? parsed.getDate() : '';
+  const month = isValid ? parsed.getMonth() + 1 : '';
+  const yearBE = isValid ? parsed.getFullYear() + 543 : '';
+
+  const updateDate = (nextDay, nextMonth, nextYearBE) => {
+    if (!nextDay && !nextMonth && !nextYearBE) {
+      onChange('');
+      return;
+    }
+    const d = Number(nextDay) || 1;
+    const m = Number(nextMonth) || 1;
+    const yAD = (Number(nextYearBE) || CURRENT_BE_YEAR) - 543;
+    const pad = (n) => String(n).padStart(2, '0');
+    onChange(`${yAD}-${pad(m)}-${pad(d)}T${defaultTime}:00+07:00`);
+  };
+
+  const selectStyle = {
+    flex: '1 1 0',
+    minWidth: 0,
+    padding: '9px 6px',
+    borderRadius: '10px',
+    border: '1px solid #cbd5e1',
+    fontSize: '13px',
+    color: '#0f172a',
+    backgroundColor: '#ffffff',
+    outline: 'none'
+  };
+
+  return (
+    <div style={{ minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', gap: '6px' }}>
+        <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <Calendar size={13} color="#2563eb" /> {label}
+        </label>
+        {isValid && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            style={{
+              background: 'none', border: 'none', color: '#dc2626',
+              fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+              display: 'inline-flex', alignItems: 'center', gap: '2px', padding: 0
+            }}
+          >
+            <X size={12} /> ล้าง
+          </button>
+        )}
+      </div>
+      <div style={{ display: 'flex', gap: '6px', width: '100%' }}>
+        <select value={day} onChange={(e) => updateDate(e.target.value, month, yearBE)} style={selectStyle}>
+          <option value="">วัน</option>
+          {DAYS.map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+        <select value={month} onChange={(e) => updateDate(day, e.target.value, yearBE)} style={{ ...selectStyle, flex: '1.3 1 0' }}>
+          <option value="">เดือน</option>
+          {THAI_MONTHS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+        </select>
+        <select value={yearBE} onChange={(e) => updateDate(day, month, e.target.value)} style={{ ...selectStyle, flex: '1.2 1 0' }}>
+          <option value="">พ.ศ.</option>
+          {BE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+};
 
 const PAGE_APIS = [
   { method: 'GET', path: '/api/admin/welcome-cms/overview', desc: 'ดึงข้อมูลทั้งหมด (สไลด์ + Popup + สคริปต์เสียง Cyrus)' },
@@ -23,7 +127,7 @@ const PAGE_APIS = [
 ];
 
 const WelcomeCmsManager = () => {
-  const [activeTab, setActiveTab] = useState('slides'); // 'slides' | 'popups' | 'scripts'
+  const [activeTab, setActiveTab] = useState('slides');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState(null);
@@ -32,7 +136,6 @@ const WelcomeCmsManager = () => {
   const [popups, setPopups] = useState([]);
   const [scripts, setScripts] = useState([]);
 
-  // ฟอร์มเพิ่ม/แก้ไข สไลด์
   const emptySlide = {
     slide_id: null,
     campaign_code: 'DEFAULT',
@@ -48,7 +151,6 @@ const WelcomeCmsManager = () => {
   };
   const [slideForm, setSlideForm] = useState(emptySlide);
 
-  // ฟอร์มเพิ่ม/แก้ไข Popup
   const emptyPopup = {
     popup_id: null,
     title: '',
@@ -63,7 +165,6 @@ const WelcomeCmsManager = () => {
   };
   const [popupForm, setPopupForm] = useState(emptyPopup);
 
-  // ทดสอบเสียง Cyrus
   const [playingId, setPlayingId] = useState(null);
   const audioRef = useRef(null);
 
@@ -92,7 +193,6 @@ const WelcomeCmsManager = () => {
     };
   }, []);
 
-  // ฟังก์ชันทดสอบฟังเสียง AI Cyrus
   const testSpeak = (id, text, rate = 1.10) => {
     if (!text || !text.trim()) return alert('กรุณากรอกข้อความเสียงพูดก่อนทดสอบครับ');
 
@@ -122,7 +222,6 @@ const WelcomeCmsManager = () => {
     audio.play().catch(() => setPlayingId(null));
   };
 
-  // อัปโหลดรูปขึ้น Cloudflare R2
   const handleUploadR2 = async (file, targetType) => {
     if (!file) return;
     setUploadingField(targetType);
@@ -136,6 +235,12 @@ const WelcomeCmsManager = () => {
         method: 'POST',
         body: formData
       });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`ไม่พบ API อัปโหลดที่ ${R2_UPLOAD_ENDPOINT} (HTTP ${res.status})`);
+      }
+
       const data = await res.json();
       const uploadedUrl = data.url || data.imageUrl || data.fileUrl || data.data?.url;
 
@@ -156,7 +261,6 @@ const WelcomeCmsManager = () => {
     }
   };
 
-  // บันทึกสไลด์
   const handleSaveSlide = async (e) => {
     e.preventDefault();
     if (!slideForm.title.trim() || !slideForm.speech_text.trim()) {
@@ -200,7 +304,6 @@ const WelcomeCmsManager = () => {
     }
   };
 
-  // บันทึก Popup
   const handleSavePopup = async (e) => {
     e.preventDefault();
     if (!popupForm.title.trim() || !popupForm.speech_text.trim()) {
@@ -244,7 +347,6 @@ const WelcomeCmsManager = () => {
     }
   };
 
-  // บันทึกสคริปต์เสียง AI Cyrus
   const handleSaveScript = async (script) => {
     setSaving(true);
     try {
@@ -268,7 +370,6 @@ const WelcomeCmsManager = () => {
     }
   };
 
-  // Style กลางป้องกัน CSS เพี้ยน / ล้นขอบจอ 100%
   const styles = {
     page: {
       width: '100%',
@@ -347,11 +448,10 @@ const WelcomeCmsManager = () => {
     }
   };
 
-  const formatDateForInput = (iso) => (iso ? String(iso).slice(0, 16) : '');
 
-  return (
+return (
     <div style={styles.page}>
-      {/* Header */}
+      {/* Header (ใช้ div แทน h1 เพื่อไม่ให้โดน Global CSS พื้นหลังสีขาวของหลังบ้าน) */}
       <div style={{
         ...styles.card,
         display: 'flex',
@@ -364,10 +464,10 @@ const WelcomeCmsManager = () => {
         border: 'none'
       }}>
         <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ margin: 0, fontSize: '18px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', color: '#ffffff' }}>
             <Sparkles size={20} /> จัดการหน้าต้อนรับ & เสียง AI Cyrus
-          </h1>
-          <p style={{ margin: '4px 0 0 0', fontSize: '12px', opacity: 0.9 }}>
+          </div>
+          <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#dbeafe' }}>
             ตั้งค่าสไลด์ Infographic (R2), Popup ข่าวสารเทศกาล และสคริปต์คำพูด AI Cyrus ได้ทันทีโดยไม่ต้องแก้โค้ด
           </p>
         </div>
@@ -496,7 +596,7 @@ const WelcomeCmsManager = () => {
                   placeholder="https://... หรือกดปุ่มอัปโหลดขึ้น R2"
                   style={{ ...styles.input, flex: '1 1 220px' }}
                 />
-                <label style={{ ...styles.btnOutline, cursor: 'pointer', backgroundColor: '#eff6ff', borderColor: '#93c5fd', color: '#1d4ed8' }}>
+                <label style={{ ...styles.btnOutline, cursor: 'pointer', backgroundColor: '#eff6ff', borderColor: '#93c5fd', color: '#1d4ed8', whiteSpace: 'nowrap' }}>
                   <Upload size={14} /> {uploadingField === 'slide' ? 'กำลังอัปโหลด...' : 'อัปโหลดขึ้น R2'}
                   <input
                     type="file"
@@ -534,34 +634,29 @@ const WelcomeCmsManager = () => {
                   style={styles.input}
                 />
               </div>
-              <div>
-                <label style={styles.label}>เริ่มแสดง (ตั้งเวลาเทศกาล - ไม่บังคับ)</label>
-                <input
-                  type="datetime-local"
-                  value={formatDateForInput(slideForm.start_date)}
-                  onChange={(e) => setSlideForm({ ...slideForm, start_date: e.target.value })}
-                  style={styles.input}
-                />
-              </div>
-              <div>
-                <label style={styles.label}>สิ้นสุดการแสดง (ไม่บังคับ)</label>
-                <input
-                  type="datetime-local"
-                  value={formatDateForInput(slideForm.end_date)}
-                  onChange={(e) => setSlideForm({ ...slideForm, end_date: e.target.value })}
-                  style={styles.input}
-                />
-              </div>
+              <ThaiDatePicker
+                label="เริ่มแสดง (พ.ศ. - ไม่บังคับ)"
+                value={slideForm.start_date}
+                onChange={(val) => setSlideForm({ ...slideForm, start_date: val })}
+                defaultTime="00:00"
+              />
+              <ThaiDatePicker
+                label="สิ้นสุดการแสดง (พ.ศ. - ไม่บังคับ)"
+                value={slideForm.end_date}
+                onChange={(val) => setSlideForm({ ...slideForm, end_date: val })}
+                defaultTime="23:59"
+              />
             </div>
 
             <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 <input
                   type="checkbox"
                   checked={slideForm.is_active}
                   onChange={(e) => setSlideForm({ ...slideForm, is_active: e.target.checked })}
+                  style={{ width: '18px', height: '18px', margin: 0, flexShrink: 0 }}
                 />
-                เปิดใช้งานสไลด์นี้
+                <span>เปิดใช้งานสไลด์นี้</span>
               </label>
               <button type="submit" disabled={saving} style={styles.btnPrimary}>
                 <Save size={15} /> {saving ? 'กำลังบันทึก...' : 'บันทึกสไลด์'}
@@ -569,7 +664,6 @@ const WelcomeCmsManager = () => {
             </div>
           </form>
 
-          {/* รายการสไลด์ทั้งหมด */}
           <div style={styles.card}>
             <div style={{ fontSize: '14px', fontWeight: 800, marginBottom: '12px' }}>รายการสไลด์ทั้งหมด ({slides.length})</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -596,6 +690,11 @@ const WelcomeCmsManager = () => {
                       </div>
                       <div style={{ fontSize: '11px', marginTop: '4px', color: s.is_active ? '#059669' : '#94a3b8', fontWeight: 700 }}>
                         {s.is_active ? '● เปิดใช้งาน' : '○ ปิดใช้งาน'}
+                        {(s.start_date || s.end_date) && (
+                          <span style={{ color: '#2563eb', marginLeft: '8px' }}>
+                            📅 {formatThaiDate(s.start_date) || 'ไม่จำกัด'} - {formatThaiDate(s.end_date) || 'ไม่จำกัด'}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -696,22 +795,35 @@ const WelcomeCmsManager = () => {
                     placeholder="https://..."
                     style={{ ...styles.input, flex: '1 1 160px' }}
                   />
-                  <label style={{ ...styles.btnOutline, cursor: 'pointer', backgroundColor: '#eff6ff', color: '#1d4ed8' }}>
+                  <label style={{ ...styles.btnOutline, cursor: 'pointer', backgroundColor: '#eff6ff', color: '#1d4ed8', whiteSpace: 'nowrap' }}>
                     <Upload size={14} /> {uploadingField === 'popup' ? '...' : 'R2'}
                     <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => handleUploadR2(e.target.files?.[0], 'popup')} />
                   </label>
                 </div>
               </div>
+              <ThaiDatePicker
+                label="เริ่มแสดง Popup (พ.ศ. - ไม่บังคับ)"
+                value={popupForm.start_date}
+                onChange={(val) => setPopupForm({ ...popupForm, start_date: val })}
+                defaultTime="00:00"
+              />
+              <ThaiDatePicker
+                label="สิ้นสุดการแสดง Popup (พ.ศ. - ไม่บังคับ)"
+                value={popupForm.end_date}
+                onChange={(val) => setPopupForm({ ...popupForm, end_date: val })}
+                defaultTime="23:59"
+              />
             </div>
 
             <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                 <input
                   type="checkbox"
                   checked={popupForm.is_active}
                   onChange={(e) => setPopupForm({ ...popupForm, is_active: e.target.checked })}
+                  style={{ width: '18px', height: '18px', margin: 0, flexShrink: 0 }}
                 />
-                เปิดใช้งาน Popup นี้
+                <span>เปิดใช้งาน Popup นี้</span>
               </label>
               <button type="submit" disabled={saving} style={styles.btnPrimary}>
                 <Save size={15} /> {saving ? 'กำลังบันทึก...' : 'บันทึก Popup'}
@@ -813,7 +925,7 @@ const WelcomeCmsManager = () => {
         </div>
       )}
 
-      {/* ==================== กล่องสรุป API ที่ใช้ในหน้านี้ (อยู่ล่างสุดเพื่อความสะดวกในการดูแลระบบ) ==================== */}
+      {/* ==================== กล่องสรุป API ที่ใช้ในหน้านี้ ==================== */}
       <div style={{
         ...styles.card,
         backgroundColor: '#0f172a',
