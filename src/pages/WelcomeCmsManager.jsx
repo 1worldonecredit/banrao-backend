@@ -227,7 +227,6 @@ const WelcomeCmsManager = () => {
     setUploadingField(targetType);
     try {
       const formData = new FormData();
-      formData.append('file', file);
       formData.append('image', file);
       formData.append('folder', 'welcome-cms');
 
