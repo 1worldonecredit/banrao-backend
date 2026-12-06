@@ -645,14 +645,34 @@ const FrontendMenuManagement = () => {
                       </select>
                     </div>
 
-                    {modalOrgId && (
+                      {modalOrgId && (
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(155px, 1fr))', gap: '6px' }}>
                         {modalFilteredPositions.map((pos) => {
                           const checked = menuForm.selected_roles.includes(pos.position_name);
                           return (
-                            <label key={pos.position_id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 9px', borderRadius: '8px', border: checked ? '1.5px solid #2563eb' : '1px solid #cbd5e1', backgroundColor: checked ? '#eff6ff' : '#ffffff', fontSize: '12px', fontWeight: checked ? 700 : 600, cursor: 'pointer' }}>
-                              <input type="checkbox" checked={checked} onChange={() => toggleRoleSelection(pos.position_name)} style={{ width: '15px', height: '15px', margin: 0, accentColor: '#2563eb' }} />
-                              <span>{pos.position_name}</span>
+                            <label
+                              key={pos.position_id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                padding: '7px 9px',
+                                borderRadius: '8px',
+                                border: checked ? '1.5px solid #2563eb' : '1px solid #cbd5e1',
+                                backgroundColor: checked ? '#eff6ff' : '#ffffff',
+                                color: checked ? '#1e40af' : '#0f172a',
+                                fontSize: '12px',
+                                fontWeight: checked ? 700 : 600,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleRoleSelection(pos.position_name)}
+                                style={{ width: '15px', height: '15px', margin: 0, accentColor: '#2563eb', cursor: 'pointer' }}
+                              />
+                              <span style={{ color: checked ? '#1e40af' : '#0f172a' }}>{pos.position_name}</span>
                             </label>
                           );
                         })}
