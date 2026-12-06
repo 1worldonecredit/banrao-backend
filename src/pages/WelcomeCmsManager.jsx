@@ -3,6 +3,7 @@ import {
   Image as ImageIcon, Volume2, Trash2, Save,
   Upload, Sparkles, Bell, Code2, RefreshCw, Play, Square, Calendar, X
 } from 'lucide-react';
+import CyrusScriptsTab from '../components/CyrusScriptsTab';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.banrao.life';
 
@@ -861,66 +862,9 @@ return (
         </div>
       )}
 
-      {/* ==================== TAB 3: CYRUS SCRIPTS ==================== */}
-      {!loading && activeTab === 'scripts' && (
+     {!loading && activeTab === 'scripts' && (
         <div style={styles.card}>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: '#1e3a8a', marginBottom: '12px' }}>
-            🎙️ แก้ไขคำพูดและความเร็วเสียง AI Cyrus รายหน้า (เช่น หน้าลงทะเบียนหมู่บ้าน)
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {scripts.map((sc, idx) => (
-              <div key={sc.script_id} style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px', backgroundColor: '#f8fafc' }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>
-                    <span style={{ backgroundColor: '#dbeafe', color: '#1d4ed8', padding: '2px 8px', borderRadius: '6px', fontSize: '11px', marginRight: '6px' }}>
-                      {sc.page_code}
-                    </span>
-                    {sc.step_key} — <span style={{ fontWeight: 500, color: '#475569' }}>{sc.description}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155' }}>ความเร็ว:</label>
-                    <input
-                      type="number"
-                      step="0.05"
-                      min="0.7"
-                      max="1.5"
-                      value={sc.speech_rate}
-                      onChange={(e) => {
-                        const updated = [...scripts];
-                        updated[idx] = { ...sc, speech_rate: e.target.value };
-                        setScripts(updated);
-                      }}
-                      style={{ ...styles.input, width: '76px', padding: '6px 8px' }}
-                    />
-                  </div>
-                </div>
-
-                <textarea
-                  rows={2}
-                  value={sc.speech_text}
-                  onChange={(e) => {
-                    const updated = [...scripts];
-                    updated[idx] = { ...sc, speech_text: e.target.value };
-                    setScripts(updated);
-                  }}
-                  style={{ ...styles.input, resize: 'vertical' }}
-                />
-
-                <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={() => testSpeak(`script-${sc.script_id}`, sc.speech_text, sc.speech_rate)}
-                    style={{ ...styles.btnOutline, color: '#059669', borderColor: '#6ee7b7' }}
-                  >
-                    {playingId === `script-${sc.script_id}` ? <Square size={13} /> : <Play size={13} />} ทดสอบฟังเสียง
-                  </button>
-                  <button type="button" onClick={() => handleSaveScript(sc)} disabled={saving} style={styles.btnPrimary}>
-                    <Save size={13} /> บันทึกข้อความนี้
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <CyrusScriptsTab />
         </div>
       )}
 
