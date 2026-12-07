@@ -70,7 +70,15 @@ export default function AdminDailySettlementPage() {
     merchant_delay_days: 1,
     affiliate_delay_days: 3,
     auto_payout_enabled: false,
+    village_gp_share_percent: 20,
+    shop_referrer_gp_percent: 10,
+    village_referrer_gp_percent: 5,
+    shop_open_referrer_percent: 10,
+    package_village_share_percent: 15,
+    package_referrer_percent: 10,
   });
+
+ 
   const [savingSettings, setSavingSettings] = useState(false);
 
   const [approveModalShop, setApproveModalShop] = useState(null);
@@ -87,16 +95,24 @@ export default function AdminDailySettlementPage() {
     try {
       const res = await fetch(`${API_BASE}/api/admin/settlement/settings`);
       const d = await res.json();
-      if (d.success && d.settings) {
+       if (d.success && d.settings) {
         setSettings({
           merchant_delay_days: d.settings.merchant_delay_days ?? 1,
           affiliate_delay_days: d.settings.affiliate_delay_days ?? 3,
           auto_payout_enabled: Boolean(d.settings.auto_payout_enabled),
+          village_gp_share_percent: Number(d.settings.village_gp_share_percent ?? 20),
+          shop_referrer_gp_percent: Number(d.settings.shop_referrer_gp_percent ?? 10),
+          village_referrer_gp_percent: Number(d.settings.village_referrer_gp_percent ?? 5),
+          shop_open_referrer_percent: Number(d.settings.shop_open_referrer_percent ?? 10),
+          package_village_share_percent: Number(d.settings.package_village_share_percent ?? 15),
+          package_referrer_percent: Number(d.settings.package_referrer_percent ?? 10),
         });
       }
+
     } catch {}
   }, []);
 
+ 
   const fetchDailyShops = useCallback(async (dateStr) => {
     setLoading(true);
     try {
@@ -292,6 +308,156 @@ export default function AdminDailySettlementPage() {
             >
               {savingSettings ? "กำลังบันทึก..." : "บันทึกตั้งค่าหลัก"}
             </button>
+          </div>
+        </div>
+                
+                {/* แผงตั้งค่า % ส่วนแบ่งรายได้ (โอนพร้อมกันครั้งเดียว) */}
+        <div className="ads-share-panel">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#fff" }}>
+                ตั้งค่า % ส่วนแบ่ง GP และค่าแนะนำ (โอนพร้อมกันในรอบเดียว)
+              </div>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                ส่วนแบ่งหมู่บ้านเข้าบัญชีคณะกรรมการ/ผู้นำชุมชนเท่านั้น • ค่าแนะนำร้าน/หมู่บ้าน/แพ็คเกจเข้าบัญชีส่วนตัวผู้แนะนำ
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={savingSettings}
+              onClick={handleSaveSettings}
+              className="ads-btn ads-btn-emerald"
+            >
+              {savingSettings ? "กำลังบันทึก..." : "บันทึก % ส่วนแบ่งทั้งหมด"}
+            </button>
+          </div>
+
+          <div className="ads-share-grid">
+            <div className="ads-share-item">
+              <div className="ads-share-item-head">
+                <span>1. ส่วนแบ่ง GP สินค้าให้หมู่บ้าน</span>
+                <span className="ads-share-tag-group">บัญชีผู้นำชุมชน</span>
+              </div>
+              <div className="ads-share-input-row">
+                <span style={{ fontSize: 11, color: "#94a3b8" }}>คิดจากยอด GP สินค้า</span>
+                <div>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value={settings.village_gp_share_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, village_gp_share_percent: Number(e.target.value) }))}
+                  />{" "}
+                  %
+                </div>
+              </div>
+            </div>
+
+            <div className="ads-share-item">
+              <div className="ads-share-item-head">
+                <span>2. แนะนำร้านค้า (จากยอด GP)</span>
+                <span className="ads-share-tag-personal">บัญชีส่วนตัว</span>
+              </div>
+              <div className="ads-share-input-row">
+                <span style={{ fontSize: 11, color: "#94a3b8" }}>คิดจากยอด GP สินค้า</span>
+                <div>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value={settings.shop_referrer_gp_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, shop_referrer_gp_percent: Number(e.target.value) }))}
+                  />{" "}
+                  %
+                </div>
+              </div>
+            </div>
+
+            <div className="ads-share-item">
+              <div className="ads-share-item-head">
+                <span>3. แนะนำหมู่บ้าน (จากยอด GP)</span>
+                <span className="ads-share-tag-personal">บัญชีส่วนตัว</span>
+              </div>
+              <div className="ads-share-input-row">
+                <span style={{ fontSize: 11, color: "#94a3b8" }}>คิดจากยอด GP หมู่บ้าน</span>
+                <div>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value={settings.village_referrer_gp_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, village_referrer_gp_percent: Number(e.target.value) }))}
+                  />{" "}
+                  %
+                </div>
+              </div>
+            </div>
+
+            <div className="ads-share-item">
+              <div className="ads-share-item-head">
+                <span>4. ค่าแนะนำเปิดร้านค้าใหม่</span>
+                <span className="ads-share-tag-personal">บัญชีส่วนตัว</span>
+              </div>
+              <div className="ads-share-input-row">
+                <span style={{ fontSize: 11, color: "#94a3b8" }}>คิดจากค่าเปิดร้าน</span>
+                <div>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value={settings.shop_open_referrer_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, shop_open_referrer_percent: Number(e.target.value) }))}
+                  />{" "}
+                  %
+                </div>
+              </div>
+            </div>
+
+            <div className="ads-share-item">
+              <div className="ads-share-item-head">
+                <span>5. ส่วนแบ่งขายแพ็คเกจให้หมู่บ้าน</span>
+                <span className="ads-share-tag-group">บัญชีผู้นำชุมชน</span>
+              </div>
+              <div className="ads-share-input-row">
+                <span style={{ fontSize: 11, color: "#94a3b8" }}>คิดจากยอดแพ็คเกจ</span>
+                <div>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value={settings.package_village_share_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, package_village_share_percent: Number(e.target.value) }))}
+                  />{" "}
+                  %
+                </div>
+              </div>
+            </div>
+
+            <div className="ads-share-item">
+              <div className="ads-share-item-head">
+                <span>6. ค่าแนะนำขายแพ็คเกจ</span>
+                <span className="ads-share-tag-personal">บัญชีส่วนตัว</span>
+              </div>
+              <div className="ads-share-input-row">
+                <span style={{ fontSize: 11, color: "#94a3b8" }}>คิดจากยอดแพ็คเกจ</span>
+                <div>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value={settings.package_referrer_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, package_referrer_percent: Number(e.target.value) }))}
+                  />{" "}
+                  %
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
