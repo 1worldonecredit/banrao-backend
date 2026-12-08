@@ -20,7 +20,12 @@ export default function CyrusScriptsTab() {
   useEffect(() => {
     fetch(`${API_URL}/api/public/cyrus-scripts/${pageCode}`)
       .then((r) => r.json())
-      .then((res) => { if (res.success) setRows(res.data || []); })
+      .then((res) => { if (res.success) {
+  const sorted = [...(res.data || [])].sort((a, b) =>
+    String(a.step_key || '').localeCompare(String(b.step_key || ''), undefined, { numeric: true })
+  );
+  setRows(sorted);
+}})
       .catch(() => {});
   }, [pageCode]);
 
