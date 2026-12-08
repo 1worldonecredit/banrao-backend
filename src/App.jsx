@@ -26,6 +26,7 @@ import CommitteeTabsAdmin from "./pages/CommitteeTabsAdmin";
 import PwaInstallModal from "./components/PwaInstallModal";
 import WelcomeCmsManager from './pages/WelcomeCmsManager';
 import AdminDailySettlementPage from "./pages/AdminDailySettlementPage";
+import AdminShipperManagePage from "./pages/AdminShipperManagePage";
 
 // เช็กว่าล็อกอินแล้วหรือยัง
 const ProtectedRoute = ({ children }) => {
@@ -74,6 +75,7 @@ function App() {
           <Route path="/committee-tabs" element={<CommitteeTabsAdmin />} />
           <Route path="/welcome-cms" element={<WelcomeCmsManager />} />
           <Route path="/daily-settlement" element={<AdminDailySettlementPage />} />
+          <Route path="/shipper-manage" element={<AdminShipperManagePage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
