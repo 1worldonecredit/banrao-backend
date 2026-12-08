@@ -6,7 +6,9 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://api.banrao.life';
 const PAGES = [
   { code: 'REGISTER_VILLAGE', label: 'หน้าลงทะเบียนหมู่บ้าน (ผู้ใหญ่บ้าน)' },
   { code: 'REGISTER_CITIZEN', label: 'หน้าลงทะเบียนประชาชน' },
-  { code: 'COMMUNITY_LEADERS', label: 'หน้าทำเนียบผู้นำ (คู่มือ 3 เมนู)' }
+  { code: 'COMMUNITY_LEADERS', label: 'หน้าทำเนียบผู้นำ (คู่มือ 3 เมนู)' },
+  { code: 'SHIPPER_REGISTER', label: 'หน้าลงทะเบียน บ้านเรา Shipper' },
+  { code: 'SHIPPER_DELIVERY', label: 'เสียงแจ้งเตือนจัดส่ง (Shipper → ลูกค้า)' }
 ];
 
 export default function CyrusScriptsTab() {

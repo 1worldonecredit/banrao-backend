@@ -6,37 +6,24 @@ import {
   XCircle,
   Settings,
   MapPin,
-  Volume2,
-  ShieldCheck,
   FileSearch,
   X,
   Lock,
   Save,
+  ListChecks,
+  Plus,
+  ExternalLink,
 } from "lucide-react";
 import "./AdminShipperManagePage.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://api.banrao.life";
 
-const VEHICLE_LABELS = {
-  MOTORCYCLE: "รถจักรยานยนต์",
-  SEDAN: "รถเก๋ง",
-  SUV: "รถ SUV",
-  VAN_VIP: "รถตู้ VIP",
-  VAN_10: "รถตู้ 10 ที่นั่ง",
-  PICKUP: "รถกระบะ",
-  PICKUP_BOX: "รถกระบะตู้ทึบ",
-  TRUCK_6W: "รถบรรทุก 6 ล้อ",
-  TRUCK_10W: "รถบรรทุก 10 ล้อ",
-  TRAILER: "รถบรรทุกเทรลเลอร์",
-};
-
-const LICENSE_LABELS = {
-  PERSONAL: "ใบขับขี่ส่วนบุคคล",
-  PUBLIC: "ใบขับขี่สาธารณะ",
-  T2: "ใบขับขี่ ท.2",
-  T3: "ใบขับขี่ ท.3",
-  T4: "ใบขับขี่ ท.4",
-};
+const OPTION_GROUPS = [
+  { key: "LICENSE_TYPE", label: "ประเภทใบขับขี่" },
+  { key: "VEHICLE_TYPE", label: "ประเภทรถที่ลงทะเบียน" },
+  { key: "VEHICLE_BRAND", label: "ยี่ห้อรถ" },
+  { key: "REG_TYPE", label: "ประเภทการจดทะเบียน" },
+];
 
 const CHECKLIST_FIELDS = [
   { key: "profile_info", label: "ข้อมูลบุคคล & บัตรประชาชน" },
@@ -59,20 +46,50 @@ const formatThaiDate = (dStr) => {
   });
 };
 
+const calcVehicleAgeText = (regDateStr, regYearFallback) => {
+  if (!regDateStr) return regYearFallback ? `ปีจดทะเบียน ${regYearFallback}` : "-";
+  const reg = new Date(regDateStr);
+  if (Number.isNaN(reg.getTime())) return "-";
+  const now = new Date();
+  let years = now.getFullYear() - reg.getFullYear();
+  let months = now.getMonth() - reg.getMonth();
+  if (now.getDate() < reg.getDate()) months -= 1;
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  return years < 0 ? "รถใหม่" : `${years} ปี ${months} เดือน`;
+};
+
 export default function AdminShipperManagePage() {
   const adminData = JSON.parse(
     localStorage.getItem("adminData") || localStorage.getItem("userData") || "{}"
   );
   const adminAccountId = adminData.account_id || adminData.id || "SUPER_ADMIN";
 
-  const [activeTab, setActiveTab] = useState("NEW"); // NEW | RESUBMITTED | ALL | SETTINGS
+  const [activeTab, setActiveTab] = useState("NEW"); // NEW | RESUBMITTED | ALL | OPTIONS | SETTINGS
   const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState([]);
 
-  // ตั้งค่าราคา & รัศมี & สคริปต์เสียง
+  // Master Options (ใบขับขี่ / ประเภทรถ / ยี่ห้อ / จดทะเบียน)
+  const [masterOptions, setMasterOptions] = useState([]);
+  const [optGroupFilter, setOptGroupFilter] = useState("LICENSE_TYPE");
+  const [newOpt, setNewOpt] = useState({
+    option_code: "",
+    option_label: "",
+    service_category: "FOOD_DELIVERY",
+    sort_order: 10,
+  });
+
+  // ตั้งค่าราคา + ค่าส่งเป็นเมตร + กติกา + รัศมี
   const [settings, setSettings] = useState({
     registration_fee: 3500,
     annual_renewal_fee: 500,
+    first_km_base_fee: 25,
+    price_per_meter: 0.01,
+    eta_buffer_minutes: 5,
+    shipper_gp_percent: 15,
+    dropoff_confirm_minutes: 10,
     max_complaints_before_ban: 3,
     max_cancels_per_month: 3,
     cancel_ban_days: 30,
@@ -80,10 +97,8 @@ export default function AdminShipperManagePage() {
     expiry_alert_days: 30,
   });
   const [radiusRules, setRadiusRules] = useState([]);
-  const [voiceGuides, setVoiceGuides] = useState([]);
   const [savingSettings, setSavingSettings] = useState(false);
 
-  // ฟอร์มเพิ่มรัศมีรายพื้นที่ (ต้องใช้ PIN Admin)
   const [radiusForm, setRadiusForm] = useState({
     scope_level: "PROVINCE",
     province_name: "",
@@ -112,24 +127,29 @@ export default function AdminShipperManagePage() {
     }
   }, []);
 
-  const loadSettingsAndVoices = useCallback(async () => {
+  const loadSettingsAndOptions = useCallback(async () => {
     try {
-      const [sRes, vRes] = await Promise.all([
+      const [sRes, oRes] = await Promise.all([
         fetch(`${API_BASE}/api/admin/shipper/settings`).then((r) => r.json()),
-        fetch(`${API_BASE}/api/shipper/voice-guides`).then((r) => r.json()),
+        fetch(`${API_BASE}/api/shipper/master-options?include_inactive=true`).then((r) => r.json()),
       ]);
       if (sRes.success) {
-        if (sRes.settings) setSettings(sRes.settings);
+        if (sRes.settings) setSettings((prev) => ({ ...prev, ...sRes.settings }));
         setRadiusRules(sRes.radius_rules || []);
       }
-      if (vRes.success) setVoiceGuides(vRes.guides || []);
+      if (oRes.success) setMasterOptions(oRes.options || []);
     } catch {}
   }, []);
 
   useEffect(() => {
     loadApplications();
-    loadSettingsAndVoices();
-  }, [loadApplications, loadSettingsAndVoices]);
+    loadSettingsAndOptions();
+  }, [loadApplications, loadSettingsAndOptions]);
+
+  const getOptionLabel = (group, code) => {
+    const found = masterOptions.find((o) => o.option_group === group && o.option_code === code);
+    return found ? found.option_label : code;
+  };
 
   const openReviewModal = (app) => {
     const existing = app.review_checklist_json || {};
@@ -177,10 +197,53 @@ export default function AdminShipperManagePage() {
       } else {
         alert(d.message || "บันทึกผลตรวจไม่สำเร็จ");
       }
-    } catch {
-      alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
     } finally {
       setSubmittingReview(false);
+    }
+  };
+
+  // จัดการ Master Options (เพิ่ม / แก้ไขชื่อ / เปิด-ปิด)
+  const handleAddOption = async (e) => {
+    e.preventDefault();
+    if (!newOpt.option_code.trim() || !newOpt.option_label.trim()) {
+      return alert("กรุณากรอกรหัส (ภาษาอังกฤษ) และชื่อตัวเลือก");
+    }
+    const extraMeta =
+      optGroupFilter === "VEHICLE_TYPE" ? { service_category: newOpt.service_category } : {};
+    const res = await fetch(`${API_BASE}/api/admin/shipper/master-options`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        option_group: optGroupFilter,
+        option_code: newOpt.option_code,
+        option_label: newOpt.option_label,
+        extra_meta: extraMeta,
+        sort_order: Number(newOpt.sort_order) || 10,
+      }),
+    });
+    const d = await res.json();
+    if (d.success) {
+      setNewOpt({ option_code: "", option_label: "", service_category: "FOOD_DELIVERY", sort_order: 10 });
+      loadSettingsAndOptions();
+    } else {
+      alert(d.message || "เพิ่มตัวเลือกไม่สำเร็จ");
+    }
+  };
+
+  const handleUpdateOption = async (opt) => {
+    const res = await fetch(`${API_BASE}/api/admin/shipper/master-options/${opt.option_id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        option_label: opt.option_label,
+        is_active: opt.is_active,
+        sort_order: Number(opt.sort_order) || 0,
+      }),
+    });
+    const d = await res.json();
+    if (d.success) {
+      alert("อัปเดตตัวเลือกเรียบร้อยแล้ว");
+      loadSettingsAndOptions();
     }
   };
 
@@ -193,7 +256,7 @@ export default function AdminShipperManagePage() {
         body: JSON.stringify({ ...settings, updated_by: adminAccountId }),
       });
       const d = await res.json();
-      if (d.success) alert("บันทึกตั้งค่าราคาและกติกา Shipper เรียบร้อยแล้ว");
+      if (d.success) alert("บันทึกตั้งค่าราคา ค่าส่งเป็นเมตร และกติกาเรียบร้อยแล้ว");
       else alert(d.message || "บันทึกไม่สำเร็จ");
     } finally {
       setSavingSettings(false);
@@ -205,43 +268,18 @@ export default function AdminShipperManagePage() {
     if (!radiusForm.province_name.trim() || !radiusForm.admin_pin.trim()) {
       return alert("กรุณากรอกชื่อจังหวัดและรหัส PIN Admin");
     }
-    try {
-      const res = await fetch(`${API_BASE}/api/admin/shipper/radius-rules`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...radiusForm,
-          admin_account_id: adminAccountId,
-        }),
-      });
-      const d = await res.json();
-      if (d.success) {
-        alert("บันทึกรัศมีการมองเห็นพื้นที่เรียบร้อยแล้ว");
-        setRadiusForm((f) => ({ ...f, admin_pin: "" }));
-        loadSettingsAndVoices();
-      } else {
-        alert(d.message || "บันทึกรัศมีไม่สำเร็จ");
-      }
-    } catch {
-      alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
-    }
-  };
-
-  const handleSaveVoiceGuide = async (guide) => {
-    try {
-      const res = await fetch(`${API_BASE}/api/admin/shipper/voice-guides/${guide.step_key}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          voice_text: guide.voice_text,
-          step_title: guide.step_title,
-          is_active: true,
-        }),
-      });
-      const d = await res.json();
-      if (d.success) alert(`บันทึกเสียงแนะนำขั้น "${guide.step_title}" เรียบร้อยแล้ว`);
-    } catch {
-      alert("บันทึกสคริปต์เสียงไม่สำเร็จ");
+    const res = await fetch(`${API_BASE}/api/admin/shipper/radius-rules`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...radiusForm, admin_account_id: adminAccountId }),
+    });
+    const d = await res.json();
+    if (d.success) {
+      alert("บันทึกรัศมีการมองเห็นพื้นที่เรียบร้อยแล้ว");
+      setRadiusForm((f) => ({ ...f, admin_pin: "" }));
+      loadSettingsAndOptions();
+    } else {
+      alert(d.message || "บันทึกรัศมีไม่สำเร็จ");
     }
   };
 
@@ -251,9 +289,10 @@ export default function AdminShipperManagePage() {
   const resubApps = applications.filter(
     (a) => a.approval_status === "PENDING_REVIEW" && a.application_type === "RESUBMITTED"
   );
-
   const displayedApps =
     activeTab === "NEW" ? newApps : activeTab === "RESUBMITTED" ? resubApps : applications;
+
+  const filteredOptions = masterOptions.filter((o) => o.option_group === optGroupFilter);
 
   const renderStatusBadge = (status) => {
     const map = {
@@ -271,15 +310,14 @@ export default function AdminShipperManagePage() {
   return (
     <div className="shp-page">
       <div className="shp-container">
-        {/* ส่วนหัว */}
         <div className="shp-header">
           <div>
             <h1 className="shp-title">
               <Truck color="#34d399" size={22} />
-              จัดการระบบ บ้านเรา Shipper (ตรวจเอกสาร / ราคา / รัศมี / เสียงแนะนำ)
+              จัดการระบบ บ้านเรา Shipper
             </h1>
             <p className="shp-subtitle">
-              แยกคำขอใหม่และคำขอแก้ไขชัดเจน • ตรวจเอกสารแบบ Checklist รายช่อง • ปรับรัศมีพื้นที่ด้วย PIN Admin
+              ตรวจเอกสาร Checklist แยกคำขอใหม่/แก้ไข • จัดการตัวเลือกทั้งหมดจากฐานข้อมูล • ตั้งค่าส่งเป็นเมตรและรัศมีด้วย PIN (เสียง AI Cyrus จัดการที่ศูนย์กลางหน้าต้อนรับ)
             </p>
           </div>
           <button type="button" onClick={loadApplications} className="shp-btn shp-btn-dark">
@@ -312,22 +350,29 @@ export default function AdminShipperManagePage() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab("OPTIONS")}
+            className={`shp-tab-btn ${activeTab === "OPTIONS" ? "active" : ""}`}
+          >
+            <ListChecks size={14} /> จัดการตัวเลือก (ใบขับขี่/รถ/ยี่ห้อ/จดทะเบียน)
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("SETTINGS")}
             className={`shp-tab-btn ${activeTab === "SETTINGS" ? "active" : ""}`}
           >
-            <Settings size={14} /> ตั้งค่าราคา • รัศมี (PIN) • เสียง AI Cyrus
+            <Settings size={14} /> ตั้งค่าราคา • ค่าส่งเป็นเมตร • รัศมี (PIN)
           </button>
         </div>
 
-        {/* ตารางรายการคำขอสมัคร */}
-        {activeTab !== "SETTINGS" ? (
+        {/* แท็บตารางคำขอสมัคร */}
+        {(activeTab === "NEW" || activeTab === "RESUBMITTED" || activeTab === "ALL") && (
           <div className="shp-card">
             <div className="shp-table-wrap">
               <table className="shp-table">
                 <thead>
                   <tr>
                     <th>รหัส Shipper / ผู้สมัคร</th>
-                    <th>ประเภทรถ / ทะเบียน</th>
+                    <th>ประเภทรถ / อายุรถ / ทะเบียน</th>
                     <th>ใบขับขี่ / ภาษี / พ.ร.บ.</th>
                     <th>ประเภทคำขอ</th>
                     <th>สถานะ</th>
@@ -359,17 +404,19 @@ export default function AdminShipperManagePage() {
                         </td>
                         <td>
                           <div style={{ fontWeight: 700 }}>
-                            {VEHICLE_LABELS[a.vehicle_type] || a.vehicle_type}
+                            {getOptionLabel("VEHICLE_TYPE", a.vehicle_type)}
                           </div>
-                          <div style={{ fontSize: 11, color: "#94a3b8" }}>
-                            {a.vehicle_brand} {a.vehicle_model} ({a.vehicle_reg_year})
+                          <div style={{ fontSize: 11, color: "#fbbf24" }}>
+                            {a.vehicle_brand} • อายุรถ: {calcVehicleAgeText(a.vehicle_reg_date, a.vehicle_reg_year)}
                           </div>
                           <div style={{ fontSize: 11, color: "#38bdf8" }}>
                             ทะเบียน: {a.license_plate} {a.license_plate_province}
                           </div>
                         </td>
                         <td style={{ fontSize: 11, lineHeight: 1.6 }}>
-                          <div>ใบขับขี่: {LICENSE_LABELS[a.license_type] || a.license_type} (หมด {formatThaiDate(a.license_expiry_date)})</div>
+                          <div>
+                            ใบขับขี่: {getOptionLabel("LICENSE_TYPE", a.license_type)} (หมด {formatThaiDate(a.license_expiry_date)})
+                          </div>
                           <div>ภาษีรถหมด: {formatThaiDate(a.tax_expiry_date)}</div>
                           <div>พ.ร.บ. หมด: {formatThaiDate(a.prb_expiry_date)}</div>
                         </td>
@@ -397,14 +444,155 @@ export default function AdminShipperManagePage() {
               </table>
             </div>
           </div>
-        ) : (
-          /* แท็บตั้งค่าราคา + รัศมี (PIN) + สคริปต์เสียง AI Cyrus */
+        )}
+
+        {/* แท็บจัดการตัวเลือก Master Options */}
+        {activeTab === "OPTIONS" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* 1. ตั้งค่าราคาและกติกา */}
+            <div className="shp-card">
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+                {OPTION_GROUPS.map((g) => (
+                  <button
+                    key={g.key}
+                    type="button"
+                    onClick={() => setOptGroupFilter(g.key)}
+                    className={`shp-tab-btn ${optGroupFilter === g.key ? "active" : ""}`}
+                    style={{ border: "1px solid #334155" }}
+                  >
+                    {g.label} ({masterOptions.filter((o) => o.option_group === g.key).length})
+                  </button>
+                ))}
+              </div>
+
+              {/* ฟอร์มเพิ่มตัวเลือกใหม่ */}
+              <form onSubmit={handleAddOption} className="shp-grid-3" style={{ alignItems: "end", marginBottom: 18 }}>
+                <div className="shp-field">
+                  <label>รหัสอ้างอิง (ภาษาอังกฤษ/ตัวเลข) *</label>
+                  <input
+                    placeholder="เช่น T5 หรือ EV_BIKE"
+                    value={newOpt.option_code}
+                    onChange={(e) => setNewOpt((p) => ({ ...p, option_code: e.target.value }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>ชื่อที่แสดงให้ผู้สมัครเลือก *</label>
+                  <input
+                    placeholder="เช่น รถจักรยานยนต์ไฟฟ้า"
+                    value={newOpt.option_label}
+                    onChange={(e) => setNewOpt((p) => ({ ...p, option_label: e.target.value }))}
+                  />
+                </div>
+                {optGroupFilter === "VEHICLE_TYPE" && (
+                  <div className="shp-field">
+                    <label>หมวดกระดานรับงาน</label>
+                    <select
+                      value={newOpt.service_category}
+                      onChange={(e) => setNewOpt((p) => ({ ...p, service_category: e.target.value }))}
+                    >
+                      <option value="FOOD_DELIVERY">ส่งอาหาร / สินค้า</option>
+                      <option value="PASSENGER">รถโดยสาร</option>
+                      <option value="FREIGHT_MOVING">ย้ายของ / ขนส่ง</option>
+                    </select>
+                  </div>
+                )}
+                <div className="shp-field">
+                  <label>ลำดับแสดงผล</label>
+                  <input
+                    type="number"
+                    value={newOpt.sort_order}
+                    onChange={(e) => setNewOpt((p) => ({ ...p, sort_order: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <button type="submit" className="shp-btn shp-btn-emerald" style={{ width: "100%", height: 39 }}>
+                    <Plus size={14} /> เพิ่มตัวเลือกใหม่
+                  </button>
+                </div>
+              </form>
+
+              {/* รายการตัวเลือกที่มีอยู่ในฐานข้อมูล */}
+              <div className="shp-table-wrap">
+                <table className="shp-table">
+                  <thead>
+                    <tr>
+                      <th>รหัส</th>
+                      <th>ชื่อที่แสดง (แก้ไขได้)</th>
+                      <th style={{ width: 90 }}>ลำดับ</th>
+                      <th style={{ width: 120 }}>สถานะ</th>
+                      <th style={{ textAlign: "right", width: 130 }}>บันทึก</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOptions.map((opt) => (
+                      <tr key={opt.option_id}>
+                        <td style={{ fontFamily: "monospace", color: "#38bdf8", fontWeight: 700 }}>
+                          {opt.option_code}
+                        </td>
+                        <td>
+                          <input
+                            value={opt.option_label}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setMasterOptions((prev) =>
+                                prev.map((x) => (x.option_id === opt.option_id ? { ...x, option_label: val } : x))
+                              );
+                            }}
+                            style={{ width: "100%", background: "#020617", border: "1px solid #334155", borderRadius: 8, padding: "6px 10px", color: "#fff", fontSize: 12 }}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            value={opt.sort_order}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setMasterOptions((prev) =>
+                                prev.map((x) => (x.option_id === opt.option_id ? { ...x, sort_order: val } : x))
+                              );
+                            }}
+                            style={{ width: 70, background: "#020617", border: "1px solid #334155", borderRadius: 8, padding: "6px 8px", color: "#fff", fontSize: 12 }}
+                          />
+                        </td>
+                        <td>
+                          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 12 }}>
+                            <input
+                              type="checkbox"
+                              checked={Boolean(opt.is_active)}
+                              onChange={(e) => {
+                                const val = e.target.checked;
+                                setMasterOptions((prev) =>
+                                  prev.map((x) => (x.option_id === opt.option_id ? { ...x, is_active: val } : x))
+                                );
+                              }}
+                            />
+                            {opt.is_active ? "เปิดใช้งาน" : "ปิดซ่อน"}
+                          </label>
+                        </td>
+                        <td style={{ textAlign: "right" }}>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateOption(opt)}
+                            className="shp-btn shp-btn-indigo"
+                          >
+                            <Save size={13} /> บันทึก
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* แท็บตั้งค่าราคา + ค่าส่งเป็นเมตร + รัศมี (PIN) */}
+        {activeTab === "SETTINGS" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="shp-card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                 <div style={{ fontWeight: 800, fontSize: 14, color: "#fff" }}>
-                  1. ตั้งค่าสมัครแรกเข้า / ต่ออายุรายปี / กติกาป้องกันการทุจริต
+                  1. ตั้งค่าสมัคร • ค่าส่งแบบละเอียดเป็นเมตร • กติกาป้องกันการทุจริต
                 </div>
                 <button
                   type="button"
@@ -430,6 +618,49 @@ export default function AdminShipperManagePage() {
                     type="number"
                     value={settings.annual_renewal_fee}
                     onChange={(e) => setSettings((s) => ({ ...s, annual_renewal_fee: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>ค่าส่งเริ่มต้น 1 กม. แรก (บาท)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={settings.first_km_base_fee}
+                    onChange={(e) => setSettings((s) => ({ ...s, first_km_base_fee: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>ค่าส่งต่อ 1 เมตรถัดไป (บาท/เมตร เช่น 0.01 = 10บ./กม.)</label>
+                  <input
+                    type="number"
+                    step="0.001"
+                    value={settings.price_per_meter}
+                    onChange={(e) => setSettings((s) => ({ ...s, price_per_meter: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>หัก GP จากค่าส่ง (%)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={settings.shipper_gp_percent}
+                    onChange={(e) => setSettings((s) => ({ ...s, shipper_gp_percent: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>บวกเวลาเดินทางเผื่อ ETA (+นาที)</label>
+                  <input
+                    type="number"
+                    value={settings.eta_buffer_minutes}
+                    onChange={(e) => setSettings((s) => ({ ...s, eta_buffer_minutes: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>เวลานับถอยหลังให้ลูกค้ากดรับหลังวางของ (นาที)</label>
+                  <input
+                    type="number"
+                    value={settings.dropoff_confirm_minutes}
+                    onChange={(e) => setSettings((s) => ({ ...s, dropoff_confirm_minutes: Number(e.target.value) }))}
                   />
                 </div>
                 <div className="shp-field">
@@ -467,7 +698,7 @@ export default function AdminShipperManagePage() {
               </div>
             </div>
 
-            {/* 2. ปรับรัศมีการมองเห็นตามพื้นที่ (บังคับ PIN Admin) */}
+            {/* ปรับรัศมีตามพื้นที่ด้วย PIN Admin */}
             <div className="shp-card">
               <div style={{ fontWeight: 800, fontSize: 14, color: "#fff", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
                 <MapPin size={16} color="#34d399" /> 2. ปรับรัศมีการมองเห็นงานตามพื้นที่ (จังหวัด / อำเภอ / ตำบล — ยืนยันด้วย PIN Admin)
@@ -547,46 +778,11 @@ export default function AdminShipperManagePage() {
                 </div>
               )}
             </div>
-
-            {/* 3. แก้ไขสคริปต์เสียงแนะนำ AI Cyrus ทีละขั้นตอน */}
-            <div className="shp-card">
-              <div style={{ fontWeight: 800, fontSize: 14, color: "#fff", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
-                <Volume2 size={16} color="#38bdf8" /> 3. สคริปต์เสียงแนะนำ AI Cyrus ขั้นตอนสมัคร Shipper
-              </div>
-              <div className="shp-grid-2">
-                {voiceGuides.map((g, idx) => (
-                  <div key={g.step_key} className="shp-doc-card">
-                    <div style={{ fontWeight: 800, color: "#38bdf8", fontSize: 12 }}>
-                      ขั้นที่ {g.step_order}: {g.step_title} ({g.step_key})
-                    </div>
-                    <div className="shp-field">
-                      <textarea
-                        rows={3}
-                        value={g.voice_text}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setVoiceGuides((prev) =>
-                            prev.map((item, i) => (i === idx ? { ...item, voice_text: val } : item))
-                          );
-                        }}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSaveVoiceGuide(g)}
-                      className="shp-btn shp-btn-indigo"
-                    >
-                      <Save size={13} /> บันทึกเสียงขั้นนี้
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         )}
       </div>
 
-      {/* Modal ตรวจเอกสารแบบ Checklist รายช่อง */}
+      {/* Modal ตรวจเอกสารแบบ Checklist รายช่อง + แสดงอายุรถและพิกัดรถจริง */}
       {reviewApp && (
         <div className="shp-modal-backdrop">
           <div className="shp-modal-box">
@@ -595,9 +791,22 @@ export default function AdminShipperManagePage() {
                 <div style={{ fontSize: 16, fontWeight: 900, color: "#fff" }}>
                   ตรวจเอกสารผู้สมัคร: {reviewApp.full_name} ({reviewApp.shipper_code})
                 </div>
-                <div style={{ fontSize: 12, color: "#94a3b8" }}>
-                  ติ๊กช่องที่ไม่ผ่านพร้อมระบุเหตุผล เพื่อให้ผู้สมัครเห็นจุดแดงและแก้ไขส่งกลับมาได้ทันที
+                <div style={{ fontSize: 12, color: "#fbbf24", marginTop: 2 }}>
+                  อายุรถ: {calcVehicleAgeText(reviewApp.vehicle_reg_date, reviewApp.vehicle_reg_year)} • จดทะเบียนวันที่ {formatThaiDate(reviewApp.vehicle_reg_date)}
                 </div>
+                {reviewApp.base_lat && reviewApp.base_lng && (
+                  <div style={{ fontSize: 11, color: "#38bdf8", marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>พิกัดรถจริง: {reviewApp.base_address || `${reviewApp.base_lat}, ${reviewApp.base_lng}`}</span>
+                    <a
+                      href={`https://maps.google.com/?q=${reviewApp.base_lat},${reviewApp.base_lng}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: "#34d399", display: "inline-flex", alignItems: "center", gap: 3 }}
+                    >
+                      เปิดแผนที่ <ExternalLink size={11} />
+                    </a>
+                  </div>
+                )}
               </div>
               <button
                 type="button"
@@ -608,15 +817,14 @@ export default function AdminShipperManagePage() {
               </button>
             </div>
 
-            {/* แสดงภาพเอกสารทั้งหมด + Checklist รายช่อง */}
             <div className="shp-doc-grid">
               {[
                 { key: "profile_info", title: "1. รูปโปรไฟล์ & บัตร ปชช.", img: reviewApp.avatar_url, sub: `ปชช: ${reviewApp.citizen_id}` },
-                { key: "license_image", title: "2. ใบขับขี่", img: reviewApp.license_image_url, sub: `${LICENSE_LABELS[reviewApp.license_type] || reviewApp.license_type} • หมด ${formatThaiDate(reviewApp.license_expiry_date)}` },
+                { key: "license_image", title: "2. ใบขับขี่", img: reviewApp.license_image_url, sub: `${getOptionLabel("LICENSE_TYPE", reviewApp.license_type)} • หมด ${formatThaiDate(reviewApp.license_expiry_date)}` },
                 { key: "vehicle_front", title: "3. ภาพรถด้านหน้า", img: reviewApp.vehicle_img_front, sub: `ทะเบียน ${reviewApp.license_plate}` },
-                { key: "vehicle_left", title: "4. ภาพรถด้านซ้าย", img: reviewApp.vehicle_img_left, sub: `${reviewApp.vehicle_brand} ${reviewApp.vehicle_model}` },
-                { key: "vehicle_right", title: "5. ภาพรถด้านขวา", img: reviewApp.vehicle_img_right, sub: VEHICLE_LABELS[reviewApp.vehicle_type] || reviewApp.vehicle_type },
-                { key: "vehicle_back", title: "6. ภาพรถด้านหลัง", img: reviewApp.vehicle_img_back, sub: `ปี ${reviewApp.vehicle_reg_year}` },
+                { key: "vehicle_left", title: "4. ภาพรถด้านซ้าย", img: reviewApp.vehicle_img_left, sub: `${reviewApp.vehicle_brand}` },
+                { key: "vehicle_right", title: "5. ภาพรถด้านขวา", img: reviewApp.vehicle_img_right, sub: getOptionLabel("VEHICLE_TYPE", reviewApp.vehicle_type) },
+                { key: "vehicle_back", title: "6. ภาพรถด้านหลัง", img: reviewApp.vehicle_img_back, sub: `อายุรถ ${calcVehicleAgeText(reviewApp.vehicle_reg_date, reviewApp.vehicle_reg_year)}` },
                 { key: "tax_doc", title: "7. ป้ายภาษีรถ", img: reviewApp.tax_image_url, sub: `หมดอายุ ${formatThaiDate(reviewApp.tax_expiry_date)}` },
                 { key: "prb_doc", title: "8. เอกสาร พ.ร.บ.", img: reviewApp.prb_image_url, sub: `หมดอายุ ${formatThaiDate(reviewApp.prb_expiry_date)}` },
               ].map((doc) => {
