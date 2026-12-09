@@ -6,9 +6,8 @@ export default function AdminShipperMonitor() {
   const navigate = useNavigate();
 
   const handleInspectShipper = () => {
-    navigate("/admin-shipper");
+    navigate("/shipper-manage");
   };
-
   return (
     <div className="min-h-screen bg-slate-50 py-4">
       <AdminShipperMonitorPage onInspectShipper={handleInspectShipper} />
