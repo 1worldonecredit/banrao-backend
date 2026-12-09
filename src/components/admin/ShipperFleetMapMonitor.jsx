@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MapPin,
   Phone,
@@ -37,6 +38,7 @@ function formatThaiDateTime(iso) {
 }
 
 export default function ShipperFleetMapMonitor({ shippers = [], onSelectInspect }) {
+  const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState(null);
   const [mapType, setMapType] = useState("m");
   const [quickSearch, setQuickSearch] = useState("");
@@ -69,40 +71,101 @@ export default function ShipperFleetMapMonitor({ shippers = [], onSelectInspect 
 
   const hasCoords = Boolean(focusedShipper?.current_lat && focusedShipper?.current_lng);
 
+  const handleOpenManage = (e) => {
+    e.stopPropagation();
+    try {
+      if (focusedShipper) {
+        sessionStorage.setItem("inspect_shipper_id", String(focusedShipper.shipper_id || ""));
+        sessionStorage.setItem("inspect_shipper_code", String(focusedShipper.shipper_code || ""));
+      }
+    } catch {
+      // ignore
+    }
+    if (typeof onSelectInspect === "function") {
+      onSelectInspect(focusedShipper);
+    }
+    navigate("/shipper-manage");
+  };
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      {/* ฝั่งซ้าย: รายการรถและคนขับ (คลิกเพื่อดูตำแหน่งบนแผนที่ทันที) */}
-      <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3 flex flex-col max-h-[680px]">
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-xs font-black text-slate-900">
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
+        gap: 14,
+      }}
+    >
+      {/* ฝั่งซ้าย: รายการรถและคนขับ */}
+      <div
+        style={{
+          background: "#ffffff",
+          color: "#0f172a",
+          border: "1px solid #cbd5e1",
+          borderRadius: 14,
+          padding: 14,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          maxHeight: 660,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <div style={{ fontSize: 13, fontWeight: 900, color: "#0f172a" }}>
             รายการรถในพื้นที่ ({filteredList.length} คัน)
           </div>
           <button
             type="button"
             onClick={() => setOnlyOnline((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 border ${
-              onlyOnline
-                ? "bg-emerald-600 text-white border-emerald-600"
-                : "bg-slate-50 text-slate-700 border-slate-200"
-            }`}
+            style={{
+              padding: "5px 10px",
+              borderRadius: 8,
+              border: onlyOnline ? "none" : "1px solid #cbd5e1",
+              background: onlyOnline ? "#059669" : "#f1f5f9",
+              color: onlyOnline ? "#ffffff" : "#0f172a",
+              fontSize: 11,
+              fontWeight: 800,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+            }}
           >
             <Radio size={12} /> {onlyOnline ? "เฉพาะเปิดรับงาน" : "แสดงทุกสถานะ"}
           </button>
         </div>
 
-        <div className="relative">
-          <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+        <div style={{ position: "relative" }}>
+          <Search size={14} color="#64748b" style={{ position: "absolute", left: 10, top: 10 }} />
           <input
             value={quickSearch}
             onChange={(e) => setQuickSearch(e.target.value)}
             placeholder="ค้นหาชื่อคนขับ, ทะเบียน, ยี่ห้อ, เบอร์โทร..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs"
+            style={{
+              width: "100%",
+              padding: "8px 10px 8px 30px",
+              borderRadius: 10,
+              border: "1px solid #94a3b8",
+              background: "#ffffff",
+              color: "#0f172a",
+              fontSize: 12,
+              fontWeight: 700,
+            }}
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+        <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
           {filteredList.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
+            <div
+              style={{
+                padding: "36px 12px",
+                textAlign: "center",
+                fontSize: 12,
+                fontWeight: 700,
+                color: "#475569",
+                background: "#f8fafc",
+                borderRadius: 10,
+              }}
+            >
               ไม่พบรายการรถตามเงื่อนไขที่เลือก
             </div>
           ) : (
@@ -112,42 +175,98 @@ export default function ShipperFleetMapMonitor({ shippers = [], onSelectInspect 
                 <div
                   key={sp.shipper_id}
                   onClick={() => setSelectedId(sp.shipper_id)}
-                  className={`p-3 rounded-xl border cursor-pointer transition space-y-2 ${
-                    active
-                      ? "bg-emerald-50/80 border-emerald-500 ring-1 ring-emerald-500"
-                      : "bg-slate-50/70 border-slate-200 hover:bg-white"
-                  }`}
+                  style={{
+                    padding: 12,
+                    borderRadius: 12,
+                    border: active ? "2px solid #059669" : "1px solid #cbd5e1",
+                    background: active ? "#ecfdf5" : "#f8fafc",
+                    color: "#0f172a",
+                    cursor: "pointer",
+                  }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-extrabold">
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginBottom: 6,
+                    }}
+                  >
+                    <span
+                      style={{
+                        padding: "2px 8px",
+                        borderRadius: 6,
+                        background: "#0f172a",
+                        color: "#ffffff",
+                        fontSize: 10,
+                        fontWeight: 800,
+                      }}
+                    >
                       {VEHICLE_TYPE_TH[sp.vehicle_type] || sp.vehicle_type}
                     </span>
                     {sp.is_online ? (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: 999,
+                          background: "#d1fae5",
+                          color: "#065f46",
+                          fontSize: 10,
+                          fontWeight: 900,
+                        }}
+                      >
                         เปิดรับงาน
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold flex items-center gap-1">
+                      <span
+                        style={{
+                          padding: "2px 8px",
+                          borderRadius: 999,
+                          background: "#e2e8f0",
+                          color: "#334155",
+                          fontSize: 10,
+                          fontWeight: 800,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 3,
+                        }}
+                      >
                         <PowerOff size={10} /> ปิดรับงาน
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <img
                       src={sp.avatar_url || "/profile-img.jpg"}
                       alt={sp.full_name}
-                      className="w-11 h-11 rounded-full object-cover border border-emerald-400 shrink-0 bg-white"
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: "50%",
+                        objectFit: "cover",
+                        border: "2px solid #10b981",
+                        background: "#ffffff",
+                      }}
                     />
-                    <div className="min-w-0 flex-1 text-xs">
-                      <div className="font-black text-slate-900 truncate">{sp.full_name}</div>
-                      <div className="text-[11px] font-bold text-emerald-700 truncate">
+                    <div style={{ fontSize: 12, color: "#0f172a" }}>
+                      <div style={{ fontWeight: 900 }}>{sp.full_name}</div>
+                      <div style={{ fontSize: 11, fontWeight: 800, color: "#047857" }}>
                         {sp.vehicle_brand} • ทะเบียน {sp.license_plate} ({sp.license_plate_province || "-"})
                       </div>
-                      <div className="text-[11px] text-slate-600 flex items-center gap-2 mt-0.5">
-                        <span className="flex items-center gap-1 font-bold">
-                          <Phone size={11} className="text-sky-600" /> {sp.phone || "-"}
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: "#334155",
+                          fontWeight: 700,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 6,
+                          marginTop: 2,
+                        }}
+                      >
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#0369a1" }}>
+                          <Phone size={11} /> {sp.phone || "-"}
                         </span>
                         {sp.amphoe_name && <span>• อ.{sp.amphoe_name}</span>}
                       </div>
@@ -161,15 +280,54 @@ export default function ShipperFleetMapMonitor({ shippers = [], onSelectInspect 
       </div>
 
       {/* ฝั่งขวา: แผนที่มอนิเตอร์ + การ์ดข้อมูลคนขับและรถแบบเต็ม */}
-      <div className="lg:col-span-7 bg-slate-900 text-white rounded-2xl p-4 space-y-3 flex flex-col">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="text-xs font-black text-emerald-400 flex items-center gap-1.5">
+      <div
+        style={{
+          background: "#0f172a",
+          color: "#ffffff",
+          borderRadius: 14,
+          padding: 14,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 900,
+              color: "#34d399",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
             <MapPin size={16} /> แผนที่มอนิเตอร์พิกัดรถแบบเรียลไทม์ (สำหรับทีม Admin)
           </div>
           <button
             type="button"
             onClick={() => setMapType((m) => (m === "m" ? "k" : "m"))}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1"
+            style={{
+              padding: "6px 10px",
+              borderRadius: 10,
+              border: "1px solid #475569",
+              background: "#1e293b",
+              color: "#ffffff",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+            }}
           >
             <Layers size={13} /> {mapType === "m" ? "สลับเป็นดาวเทียม" : "สลับเป็นแผนที่ถนน"}
           </button>
@@ -177,66 +335,139 @@ export default function ShipperFleetMapMonitor({ shippers = [], onSelectInspect 
 
         {focusedShipper ? (
           <>
-            {/* การ์ดแสดงหน้าคนขับ ชื่อ เบอร์โทร ประเภทรถ ยี่ห้อ ทะเบียน */}
-            <div className="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-3">
+            <div
+              style={{
+                background: "#1e293b",
+                border: "1px solid #334155",
+                borderRadius: 12,
+                padding: 12,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 10,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <img
                   src={focusedShipper.avatar_url || "/profile-img.jpg"}
                   alt={focusedShipper.full_name}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-emerald-400 bg-white"
+                  style={{
+                    width: 52,
+                    height: 52,
+                    borderRadius: 12,
+                    objectFit: "cover",
+                    border: "2px solid #34d399",
+                    background: "#ffffff",
+                  }}
                 />
-                <div className="space-y-0.5 text-xs">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-black text-sm text-white">{focusedShipper.full_name}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold">
+                <div style={{ fontSize: 12, color: "#ffffff" }}>
+                  <div style={{ fontWeight: 900, fontSize: 13 }}>
+                    {focusedShipper.full_name}{" "}
+                    <span
+                      style={{
+                        padding: "2px 6px",
+                        borderRadius: 6,
+                        background: "#059669",
+                        color: "#ffffff",
+                        fontSize: 10,
+                      }}
+                    >
                       {VEHICLE_TYPE_TH[focusedShipper.vehicle_type] || focusedShipper.vehicle_type}
                     </span>
                   </div>
-                  <div className="text-emerald-300 font-bold flex items-center gap-1.5">
+                  <div
+                    style={{
+                      color: "#6ee7b7",
+                      fontWeight: 800,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                      marginTop: 2,
+                    }}
+                  >
                     <Truck size={13} />
                     ยี่ห้อ {focusedShipper.vehicle_brand} • ทะเบียน {focusedShipper.license_plate} ({focusedShipper.license_plate_province})
                   </div>
-                  <div className="text-slate-300 flex items-center gap-3 text-[11px]">
+                  <div style={{ color: "#e2e8f0", fontSize: 11, marginTop: 2 }}>
+                    โทร:{" "}
                     <a
                       href={`tel:${focusedShipper.phone}`}
-                      className="text-sky-300 hover:underline font-bold flex items-center gap-1"
+                      style={{ color: "#7dd3fc", fontWeight: 800, textDecoration: "none" }}
                     >
-                      <Phone size={12} /> {focusedShipper.phone || "-"}
-                    </a>
-                    <span>• สมัครเมื่อ: {formatThaiDateTime(focusedShipper.created_at)}</span>
+                      {focusedShipper.phone || "-"}
+                    </a>{" "}
+                    • สมัครเมื่อ: {formatThaiDateTime(focusedShipper.created_at)}
                   </div>
                 </div>
               </div>
 
-              {onSelectInspect && (
-                <button
-                  type="button"
-                  onClick={() => onSelectInspect(focusedShipper)}
-                  className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1"
-                >
-                  ตรวจเอกสาร / จัดการ <ExternalLink size={12} />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleOpenManage}
+                style={{
+                  position: "relative",
+                  zIndex: 5,
+                  padding: "8px 12px",
+                  borderRadius: 10,
+                  border: "none",
+                  background: "#059669",
+                  color: "#ffffff",
+                  fontSize: 12,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                }}
+              >
+                ตรวจเอกสาร / จัดการ <ExternalLink size={12} />
+              </button>
             </div>
 
-            {/* พื้นที่แผนที่ */}
             {hasCoords ? (
-              <div className="flex-1 min-h-[420px] rounded-xl overflow-hidden border border-slate-700">
+              <div style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #334155", minHeight: 380 }}>
                 <iframe
                   title="admin-shipper-monitor-map"
-                  className="w-full h-full min-h-[420px]"
+                  style={{ width: "100%", height: 380, border: 0 }}
                   src={`https://maps.google.com/maps?q=${focusedShipper.current_lat},${focusedShipper.current_lng}&t=${mapType}&z=16&output=embed`}
                 />
               </div>
             ) : (
-              <div className="flex-1 min-h-[360px] rounded-xl border border-dashed border-slate-700 flex flex-col items-center justify-center text-xs text-slate-400 gap-2">
-                <MapPin size={28} className="text-slate-500" />
+              <div
+                style={{
+                  minHeight: 340,
+                  borderRadius: 12,
+                  border: "1px dashed #475569",
+                  background: "#1e293b",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 12,
+                  color: "#e2e8f0",
+                  gap: 6,
+                }}
+              >
+                <MapPin size={26} color="#94a3b8" />
                 <div>รถคันนี้ยังไม่มีพิกัด GPS ในระบบ</div>
               </div>
             )}
           </>
         ) : (
-          <div className="flex-1 min-h-[400px] flex items-center justify-center text-xs text-slate-400">
+          <div
+            style={{
+              minHeight: 360,
+              borderRadius: 12,
+              background: "#1e293b",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 12,
+              color: "#e2e8f0",
+              fontWeight: 700,
+            }}
+          >
             เลือกคันรถทางด้านซ้ายเพื่อมอนิเตอร์บนแผนที่
           </div>
         )}
