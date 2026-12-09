@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Truck,
   RefreshCw,
@@ -70,6 +71,8 @@ export default function AdminShipperManagePage() {
   const [activeTab, setActiveTab] = useState("NEW"); // NEW | RESUBMITTED | ALL | OPTIONS | SETTINGS
   const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState([]);
+
+  const navigate = useNavigate();
 
   // Master Options (ใบขับขี่ / ประเภทรถ / ยี่ห้อ / จดทะเบียน)
   const [masterOptions, setMasterOptions] = useState([]);
@@ -324,6 +327,25 @@ export default function AdminShipperManagePage() {
             <RefreshCw size={14} className={loading ? "shp-spin" : ""} /> รีเฟรชข้อมูล
           </button>
         </div>
+
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+        <button
+          type="button"
+          onClick={() => navigate("/shipper-monitor")}
+          style={{
+            background: "#059669",
+            color: "#ffffff",
+            border: "none",
+            padding: "8px 14px",
+            borderRadius: "10px",
+            fontWeight: 700,
+            fontSize: "13px",
+            cursor: "pointer",
+          }}
+        >
+          เปิดแผนที่มอนิเตอร์ & สถิติรายวัน
+        </button>
+      </div>
 
         {/* แถบแท็บ */}
         <div className="shp-tabs">
