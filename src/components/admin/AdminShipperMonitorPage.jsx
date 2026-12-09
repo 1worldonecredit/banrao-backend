@@ -104,167 +104,241 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
 
   const s = data.summary || {};
 
+  const kpiCards = [
+    {
+      title: "ลงทะเบียนทั้งหมด",
+      value: s.total_shippers || 0,
+      sub: `สมัครวันนี้: +${s.registered_on_date || 0} คน`,
+      bg: "#ffffff",
+      border: "#e2e8f0",
+      numColor: "#0f172a",
+      subColor: "#0369a1",
+      icon: <Users size={14} />,
+      onClick: () => {
+        setFilterOnlineStatus("");
+        setFilterApproval("");
+      },
+    },
+    {
+      title: "กำลังเปิดรับงาน (Online)",
+      value: s.online_now || 0,
+      sub: "พร้อมรับออเดอร์ทันที",
+      bg: "#ecfdf5",
+      border: "#a7f3d0",
+      numColor: "#047857",
+      subColor: "#047857",
+      icon: <Radio size={14} />,
+      onClick: () => {
+        setFilterApproval("ACTIVE");
+        setFilterOnlineStatus("ONLINE");
+      },
+    },
+    {
+      title: "ปิดรับงาน (Offline)",
+      value: s.offline_now || 0,
+      sub: "อนุมัติแล้วแต่พักกะ",
+      bg: "#ffffff",
+      border: "#e2e8f0",
+      numColor: "#334155",
+      subColor: "#64748b",
+      icon: <PowerOff size={14} />,
+      onClick: () => {
+        setFilterApproval("ACTIVE");
+        setFilterOnlineStatus("OFFLINE");
+      },
+    },
+    {
+      title: "รอตรวจเอกสาร",
+      value: s.pending_review || 0,
+      sub: "รอ Admin อนุมัติ",
+      bg: "#f0f9ff",
+      border: "#bae6fd",
+      numColor: "#0369a1",
+      subColor: "#0369a1",
+      icon: <Clock size={14} />,
+      onClick: () => {
+        setFilterOnlineStatus("");
+        setFilterApproval("PENDING_REVIEW");
+      },
+    },
+    {
+      title: "รอชำระค่าสมัคร",
+      value: s.waiting_payment || 0,
+      sub: "ผ่านตรวจเอกสารแล้ว",
+      bg: "#fffbeb",
+      border: "#fde68a",
+      numColor: "#b45309",
+      subColor: "#b45309",
+      icon: <Truck size={14} />,
+      onClick: () => {
+        setFilterOnlineStatus("");
+        setFilterApproval("APPROVED_WAITING_PAYMENT");
+      },
+    },
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto p-4 space-y-4">
-      <div className="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+    <div style={{ maxWidth: 1280, margin: "0 auto", padding: "16px", display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* แถบหัวข้อศูนย์มอนิเตอร์ */}
+      <div
+        style={{
+          background: "#0f172a",
+          color: "#ffffff",
+          borderRadius: 16,
+          padding: "16px 20px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
         <div>
-          <h1 className="text-base font-black flex items-center gap-2">
-            <MapPin className="text-emerald-400" size={20} />
+          <div style={{ fontSize: 18, fontWeight: 900, display: "flex", alignItems: "center", gap: 8 }}>
+            <MapPin size={20} color="#34d399" />
             ศูนย์มอนิเตอร์ บ้านเรา Shipper (Admin War Room)
-          </h1>
-          <p className="text-xs text-slate-300 mt-0.5">
+          </div>
+          <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>
             ติดตามยอดสมัครวันต่อวัน แยกประเภทรถ สถานะเปิด/ปิดรับงาน และพิกัดรถรายจังหวัด/อำเภอ
-          </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
-              autoRefresh ? "bg-emerald-600 text-white" : "bg-slate-700 text-slate-300"
-            }`}
+            style={{
+              padding: "7px 12px",
+              borderRadius: 10,
+              border: "none",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+              background: autoRefresh ? "#059669" : "#334155",
+              color: "#ffffff",
+            }}
           >
             {autoRefresh ? "อัปเดตสดทุก 15 วิ: เปิด" : "อัปเดตสด: ปิด"}
           </button>
           <button
             type="button"
             onClick={loadMonitor}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1"
+            style={{
+              padding: "7px 12px",
+              borderRadius: 10,
+              border: "1px solid #334155",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+              background: "#1e293b",
+              color: "#ffffff",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+            }}
           >
-            <RefreshCcw size={13} className={loading ? "animate-spin" : ""} /> รีเฟรช
+            <RefreshCcw size={13} /> รีเฟรช
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div
-          onClick={() => {
-            setFilterOnlineStatus("");
-            setFilterApproval("");
-          }}
-          className="cursor-pointer bg-white border border-slate-200 rounded-2xl p-3.5 hover:border-slate-400"
-        >
-          <div className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-            <Users size={13} /> ลงทะเบียนทั้งหมด
+      {/* การ์ดสรุป 5 ช่อง เรียงเป็นกริดแนวนอน */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+          gap: 12,
+        }}
+      >
+        {kpiCards.map((c) => (
+          <div
+            key={c.title}
+            onClick={c.onClick}
+            style={{
+              cursor: "pointer",
+              background: c.bg,
+              border: `1px solid ${c.border}`,
+              borderRadius: 14,
+              padding: "14px 16px",
+              color: "#0f172a",
+            }}
+          >
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
+              {c.icon} {c.title}
+            </div>
+            <div style={{ fontSize: 28, fontWeight: 900, color: c.numColor, marginTop: 6, lineHeight: 1.1 }}>
+              {c.value}
+            </div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: c.subColor, marginTop: 6 }}>
+              {c.sub}
+            </div>
           </div>
-          <div className="text-2xl font-black text-slate-900 mt-1">{s.total_shippers || 0}</div>
-          <div className="text-[11px] text-sky-700 font-bold mt-0.5">
-            สมัครวันนี้: +{s.registered_on_date || 0} คน
-          </div>
-        </div>
-
-        <div
-          onClick={() => {
-            setFilterApproval("ACTIVE");
-            setFilterOnlineStatus("ONLINE");
-          }}
-          className="cursor-pointer bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 hover:border-emerald-500"
-        >
-          <div className="text-[11px] font-bold text-emerald-800 flex items-center gap-1">
-            <Radio size={13} /> กำลังเปิดรับงาน (Online)
-          </div>
-          <div className="text-2xl font-black text-emerald-700 mt-1">{s.online_now || 0}</div>
-          <div className="text-[11px] text-emerald-700 mt-0.5">พร้อมรับออเดอร์ทันที</div>
-        </div>
-
-        <div
-          onClick={() => {
-            setFilterApproval("ACTIVE");
-            setFilterOnlineStatus("OFFLINE");
-          }}
-          className="cursor-pointer bg-white border border-slate-200 rounded-2xl p-3.5 hover:border-slate-400"
-        >
-          <div className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-            <PowerOff size={13} /> ปิดรับงาน (Offline)
-          </div>
-          <div className="text-2xl font-black text-slate-700 mt-1">{s.offline_now || 0}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">อนุมัติแล้วแต่พักกะ</div>
-        </div>
-
-        <div
-          onClick={() => {
-            setFilterOnlineStatus("");
-            setFilterApproval("PENDING_REVIEW");
-          }}
-          className="cursor-pointer bg-sky-50 border border-sky-200 rounded-2xl p-3.5 hover:border-sky-500"
-        >
-          <div className="text-[11px] font-bold text-sky-800 flex items-center gap-1">
-            <Clock size={13} /> รอตรวจเอกสาร
-          </div>
-          <div className="text-2xl font-black text-sky-700 mt-1">{s.pending_review || 0}</div>
-          <div className="text-[11px] text-sky-700 mt-0.5">รอ Admin อนุมัติ</div>
-        </div>
-
-        <div
-          onClick={() => {
-            setFilterOnlineStatus("");
-            setFilterApproval("APPROVED_WAITING_PAYMENT");
-          }}
-          className="cursor-pointer bg-amber-50 border border-amber-200 rounded-2xl p-3.5 hover:border-amber-500"
-        >
-          <div className="text-[11px] font-bold text-amber-800 flex items-center gap-1">
-            <Truck size={13} /> รอชำระค่าสมัคร
-          </div>
-          <div className="text-2xl font-black text-amber-700 mt-1">{s.waiting_payment || 0}</div>
-          <div className="text-[11px] text-amber-700 mt-0.5">ผ่านตรวจเอกสารแล้ว</div>
-        </div>
+        ))}
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+      {/* แถบตัวกรอง */}
+      <div
+        style={{
+          background: "#ffffff",
+          border: "1px solid #e2e8f0",
+          borderRadius: 14,
+          padding: 14,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 10,
+          fontSize: 12,
+          color: "#0f172a",
+        }}
+      >
         <div>
-          <label className="font-bold text-slate-600 flex items-center gap-1 mb-1">
-            <Filter size={12} /> วันที่สมัคร (พ.ศ.: {formatThaiBuddhistDate(filterDate)})
+          <label style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 4, marginBottom: 4 }}>
+            <Filter size={12} /> วันที่สมัคร ({formatThaiBuddhistDate(filterDate)})
           </label>
           <input
             type="date"
             value={filterDate}
             onChange={(e) => setFilterDate(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
           />
         </div>
 
         <div>
-          <label className="font-bold text-slate-600 block mb-1">จังหวัด</label>
+          <label style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>จังหวัด</label>
           <select
             value={filterProvince}
             onChange={(e) => {
               setFilterProvince(e.target.value);
               setFilterAmphoe("");
             }}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
           >
             <option value="">ทุกจังหวัด</option>
             {provinces.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
+              <option key={p} value={p}>{p}</option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="font-bold text-slate-600 block mb-1">อำเภอ</label>
+          <label style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>อำเภอ</label>
           <select
             value={filterAmphoe}
             onChange={(e) => setFilterAmphoe(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
           >
             <option value="">ทุกอำเภอ</option>
             {amphoes.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
+              <option key={a} value={a}>{a}</option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="font-bold text-slate-600 block mb-1">ประเภทรถ</label>
+          <label style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>ประเภทรถ</label>
           <select
             value={filterVehicleType}
             onChange={(e) => setFilterVehicleType(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
           >
             <option value="">ทุกประเภทรถ</option>
             <option value="MOTORCYCLE">รถจักรยานยนต์</option>
@@ -280,7 +354,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
           </select>
         </div>
 
-        <div className="flex items-end">
+        <div style={{ display: "flex", alignItems: "flex-end" }}>
           <button
             type="button"
             onClick={() => {
@@ -291,21 +365,32 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
               setFilterOnlineStatus("");
               setFilterApproval("");
             }}
-            className="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+            style={{
+              width: "100%",
+              padding: "8px 12px",
+              borderRadius: 10,
+              border: "none",
+              background: "#e2e8f0",
+              color: "#0f172a",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
           >
             ล้างตัวกรองทั้งหมด
           </button>
         </div>
       </div>
 
+      {/* โมดูลเสียบ 1: แผนที่มอนิเตอร์รถแยกประเภท + หน้าคนขับ + ชื่อ + เบอร์โทร */}
       <ShipperFleetMapMonitor
         shippers={data.shippers}
         onSelectInspect={onInspectShipper}
       />
 
-      <div className="pt-1">
-        <div className="text-xs font-black text-slate-700 flex items-center gap-1.5 mb-2">
-          <BarChart3 size={15} className="text-emerald-600" />
+      {/* โมดูลเสียบ 2: สถิติรายวัน & สรุปแยกประเภทรถ */}
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 900, color: "#0f172a", display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
+          <BarChart3 size={15} color="#059669" />
           รายงานสรุปยอดรายวันและแยกประเภทรถ
         </div>
         <ShipperDailyStatsSection
