@@ -16,6 +16,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import "./AdminShipperManagePage.css";
+import AdminBenefitPackageEditor from "../components/shipper/AdminBenefitPackageEditor";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://api.banrao.life";
 
@@ -803,6 +804,18 @@ export default function AdminShipperManagePage() {
           </div>
         )}
       </div>
+
+        {/* [BLOCK: ADMIN_BENEFIT_PACKAGES] ตั้งค่ารายการของแถม/ชุดอุปกรณ์สำหรับรถ 1 คันแรก */}
+<div style={{ marginTop: 14 }}>
+  <AdminBenefitPackageEditor
+    initialPackages={settings?.benefit_packages_json}
+    onSaved={(updatedSettings) => {
+      if (typeof setSettings === "function" && updatedSettings) {
+        setSettings(updatedSettings);
+      }
+    }}
+  />
+</div>
 
       {/* Modal ตรวจเอกสารแบบ Checklist รายช่อง + แสดงอายุรถและพิกัดรถจริง */}
       {reviewApp && (
