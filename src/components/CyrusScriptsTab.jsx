@@ -9,6 +9,7 @@ const PAGES = [
   { code: 'COMMUNITY_LEADERS', label: 'หน้าทำเนียบผู้นำ (คู่มือ 3 เมนู)' },
   { code: 'SHIPPER_REGISTER', label: 'หน้าลงทะเบียน บ้านเรา Shipper' },
   { code: 'SHIPPER_DELIVERY', label: 'เสียงแจ้งเตือนจัดส่ง (Shipper → ลูกค้า)' }
+  { code: 'SHIPPER_JOB_BOARD', label: 'กระดานรับงาน บ้านเรา Shipper' },
 ];
 
 export default function CyrusScriptsTab() {
