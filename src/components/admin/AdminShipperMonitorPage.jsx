@@ -10,21 +10,11 @@ import {
   BarChart3,
   Filter,
 } from "lucide-react";
+import ThaiDatePickerBox from "./ThaiDatePickerBox";
 import ShipperDailyStatsSection from "./ShipperDailyStatsSection";
 import ShipperFleetMapMonitor from "./ShipperFleetMapMonitor";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://api.banrao.life";
-
-function formatThaiBuddhistDate(ymd) {
-  if (!ymd) return "ทุกวันที่";
-  const d = new Date(`${ymd}T00:00:00+07:00`);
-  if (Number.isNaN(d.getTime())) return ymd;
-  return d.toLocaleDateString("th-TH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 export default function AdminShipperMonitorPage({ onInspectShipper }) {
   const [loading, setLoading] = useState(true);
@@ -110,7 +100,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
       value: s.total_shippers || 0,
       sub: `สมัครวันนี้: +${s.registered_on_date || 0} คน`,
       bg: "#ffffff",
-      border: "#e2e8f0",
+      border: "#cbd5e1",
       numColor: "#0f172a",
       subColor: "#0369a1",
       icon: <Users size={14} />,
@@ -124,7 +114,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
       value: s.online_now || 0,
       sub: "พร้อมรับออเดอร์ทันที",
       bg: "#ecfdf5",
-      border: "#a7f3d0",
+      border: "#6ee7b7",
       numColor: "#047857",
       subColor: "#047857",
       icon: <Radio size={14} />,
@@ -138,9 +128,9 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
       value: s.offline_now || 0,
       sub: "อนุมัติแล้วแต่พักกะ",
       bg: "#ffffff",
-      border: "#e2e8f0",
-      numColor: "#334155",
-      subColor: "#64748b",
+      border: "#cbd5e1",
+      numColor: "#1e293b",
+      subColor: "#475569",
       icon: <PowerOff size={14} />,
       onClick: () => {
         setFilterApproval("ACTIVE");
@@ -152,7 +142,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
       value: s.pending_review || 0,
       sub: "รอ Admin อนุมัติ",
       bg: "#f0f9ff",
-      border: "#bae6fd",
+      border: "#7dd3fc",
       numColor: "#0369a1",
       subColor: "#0369a1",
       icon: <Clock size={14} />,
@@ -166,7 +156,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
       value: s.waiting_payment || 0,
       sub: "ผ่านตรวจเอกสารแล้ว",
       bg: "#fffbeb",
-      border: "#fde68a",
+      border: "#fcd34d",
       numColor: "#b45309",
       subColor: "#b45309",
       icon: <Truck size={14} />,
@@ -194,11 +184,11 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
         }}
       >
         <div>
-          <div style={{ fontSize: 18, fontWeight: 900, display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ fontSize: 18, fontWeight: 900, color: "#ffffff", display: "flex", alignItems: "center", gap: 8 }}>
             <MapPin size={20} color="#34d399" />
             ศูนย์มอนิเตอร์ บ้านเรา Shipper (Admin War Room)
           </div>
-          <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: "#e2e8f0", marginTop: 4 }}>
             ติดตามยอดสมัครวันต่อวัน แยกประเภทรถ สถานะเปิด/ปิดรับงาน และพิกัดรถรายจังหวัด/อำเภอ
           </div>
         </div>
@@ -226,7 +216,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
             style={{
               padding: "7px 12px",
               borderRadius: 10,
-              border: "1px solid #334155",
+              border: "1px solid #475569",
               fontSize: 12,
               fontWeight: 700,
               cursor: "pointer",
@@ -242,7 +232,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
         </div>
       </div>
 
-      {/* การ์ดสรุป 5 ช่อง เรียงเป็นกริดแนวนอน */}
+      {/* การ์ดสรุป 5 ช่อง */}
       <div
         style={{
           display: "grid",
@@ -263,7 +253,7 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
               color: "#0f172a",
             }}
           >
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: "#1e293b", display: "flex", alignItems: "center", gap: 6 }}>
               {c.icon} {c.title}
             </div>
             <div style={{ fontSize: 28, fontWeight: 900, color: c.numColor, marginTop: 6, lineHeight: 1.1 }}>
@@ -276,41 +266,52 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
         ))}
       </div>
 
-      {/* แถบตัวกรอง */}
+      {/* แถบตัวกรอง พื้นหลังสีขาวทึบ ตัวอักษรสีเข้มชัดเจน */}
       <div
         style={{
           background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          border: "1px solid #cbd5e1",
           borderRadius: 14,
           padding: 14,
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
           gap: 10,
           fontSize: 12,
           color: "#0f172a",
         }}
       >
         <div>
-          <label style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 4, marginBottom: 4 }}>
-            <Filter size={12} /> วันที่สมัคร ({formatThaiBuddhistDate(filterDate)})
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              marginBottom: 4,
+              fontWeight: 800,
+              color: "#0f172a",
+              background: "#f1f5f9",
+              padding: "2px 8px",
+              borderRadius: 6,
+            }}
+          >
+            <Filter size={12} /> วันที่สมัคร (ปฏิทินไทย พ.ศ.)
           </label>
-          <input
-            type="date"
+          <ThaiDatePickerBox
             value={filterDate}
-            onChange={(e) => setFilterDate(e.target.value)}
-            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
+            onChange={(ymd) => setFilterDate(ymd)}
+            placeholder="เลือกวันที่สมัคร (พ.ศ.)"
           />
         </div>
 
         <div>
-          <label style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>จังหวัด</label>
+          <label style={{ fontWeight: 800, color: "#0f172a", display: "block", marginBottom: 4 }}>จังหวัด</label>
           <select
             value={filterProvince}
             onChange={(e) => {
               setFilterProvince(e.target.value);
               setFilterAmphoe("");
             }}
-            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #94a3b8", background: "#ffffff", color: "#0f172a", fontWeight: 700 }}
           >
             <option value="">ทุกจังหวัด</option>
             {provinces.map((p) => (
@@ -320,11 +321,11 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
         </div>
 
         <div>
-          <label style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>อำเภอ</label>
+          <label style={{ fontWeight: 800, color: "#0f172a", display: "block", marginBottom: 4 }}>อำเภอ</label>
           <select
             value={filterAmphoe}
             onChange={(e) => setFilterAmphoe(e.target.value)}
-            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #94a3b8", background: "#ffffff", color: "#0f172a", fontWeight: 700 }}
           >
             <option value="">ทุกอำเภอ</option>
             {amphoes.map((a) => (
@@ -334,11 +335,11 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
         </div>
 
         <div>
-          <label style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>ประเภทรถ</label>
+          <label style={{ fontWeight: 800, color: "#0f172a", display: "block", marginBottom: 4 }}>ประเภทรถ</label>
           <select
             value={filterVehicleType}
             onChange={(e) => setFilterVehicleType(e.target.value)}
-            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a" }}
+            style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #94a3b8", background: "#ffffff", color: "#0f172a", fontWeight: 700 }}
           >
             <option value="">ทุกประเภทรถ</option>
             <option value="MOTORCYCLE">รถจักรยานยนต์</option>
@@ -367,12 +368,12 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
             }}
             style={{
               width: "100%",
-              padding: "8px 12px",
+              padding: "9px 12px",
               borderRadius: 10,
-              border: "none",
+              border: "1px solid #cbd5e1",
               background: "#e2e8f0",
               color: "#0f172a",
-              fontWeight: 700,
+              fontWeight: 800,
               cursor: "pointer",
             }}
           >
@@ -388,9 +389,17 @@ export default function AdminShipperMonitorPage({ onInspectShipper }) {
       />
 
       {/* โมดูลเสียบ 2: สถิติรายวัน & สรุปแยกประเภทรถ */}
-      <div>
-        <div style={{ fontSize: 13, fontWeight: 900, color: "#0f172a", display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-          <BarChart3 size={15} color="#059669" />
+      <div
+        style={{
+          background: "#ffffff",
+          border: "1px solid #cbd5e1",
+          borderRadius: 14,
+          padding: 14,
+          color: "#0f172a",
+        }}
+      >
+        <div style={{ fontSize: 13, fontWeight: 900, color: "#0f172a", display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
+          <BarChart3 size={16} color="#059669" />
           รายงานสรุปยอดรายวันและแยกประเภทรถ
         </div>
         <ShipperDailyStatsSection
