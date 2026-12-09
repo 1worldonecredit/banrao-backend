@@ -34,38 +34,38 @@ export default function ShipperDailyStatsSection({
   onSelectVehicleType,
 }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      {/* ตารางยอดลงทะเบียนวันต่อวัน (คลิกวันที่เพื่อกรองรายชื่อวันนั้นทันที) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-            <Calendar size={15} className="text-emerald-600" />
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 14 }}>
+      {/* ตารางยอดลงทะเบียนวันต่อวัน */}
+      <div style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 12, padding: 14, color: "#0f172a" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 900, color: "#0f172a", display: "flex", alignItems: "center", gap: 6 }}>
+            <Calendar size={15} color="#059669" />
             สถิติผู้ลงทะเบียนรายวัน (14 วันล่าสุด • พ.ศ.)
-          </h3>
+          </div>
           {selectedDate && (
             <button
               type="button"
               onClick={() => onSelectDate("")}
-              className="text-[11px] font-bold text-rose-600 hover:underline"
+              style={{ background: "transparent", border: "none", color: "#dc2626", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
             >
               ล้างตัวกรองวันที่
             </button>
           )}
         </div>
 
-        <div className="overflow-x-auto max-h-64">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-600 font-bold border-b">
-              <tr>
-                <th className="py-2 px-2.5">วันที่ (พ.ศ.)</th>
-                <th className="py-2 px-2.5 text-right">สมัครใหม่ (คน)</th>
-                <th className="py-2 px-2.5 text-right">อนุมัติเปิดรับงาน</th>
+        <div style={{ overflowX: "auto", maxHeight: 260 }}>
+          <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", color: "#0f172a" }}>
+            <thead>
+              <tr style={{ background: "#f1f5f9", color: "#0f172a", borderBottom: "1px solid #cbd5e1" }}>
+                <th style={{ padding: "8px 10px", textAlign: "left", fontWeight: 800 }}>วันที่ (พ.ศ.)</th>
+                <th style={{ padding: "8px 10px", textAlign: "right", fontWeight: 800 }}>สมัครใหม่ (คน)</th>
+                <th style={{ padding: "8px 10px", textAlign: "right", fontWeight: 800 }}>อนุมัติเปิดรับงาน</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {dailyStats.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="py-6 text-center text-slate-400">
+                  <td colSpan={3} style={{ padding: 20, textAlign: "center", color: "#475569", fontWeight: 700 }}>
                     ยังไม่มีข้อมูลการสมัครในช่วง 14 วันนี้
                   </td>
                 </tr>
@@ -76,17 +76,16 @@ export default function ShipperDailyStatsSection({
                     <tr
                       key={row.reg_date}
                       onClick={() => onSelectDate(isPicked ? "" : row.reg_date)}
-                      className={`cursor-pointer transition ${
-                        isPicked ? "bg-emerald-50 font-black" : "hover:bg-slate-50"
-                      }`}
+                      style={{
+                        cursor: "pointer",
+                        background: isPicked ? "#ecfdf5" : "#ffffff",
+                        borderBottom: "1px solid #e2e8f0",
+                        fontWeight: isPicked ? 900 : 700,
+                      }}
                     >
-                      <td className="py-2 px-2.5 text-slate-800">{toThaiDateLabel(row.reg_date)}</td>
-                      <td className="py-2 px-2.5 text-right font-extrabold text-sky-700">
-                        {row.total_count}
-                      </td>
-                      <td className="py-2 px-2.5 text-right font-extrabold text-emerald-700">
-                        {row.approved_count}
-                      </td>
+                      <td style={{ padding: "8px 10px", color: "#0f172a" }}>{toThaiDateLabel(row.reg_date)}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", color: "#0369a1" }}>{row.total_count}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", color: "#047857" }}>{row.approved_count}</td>
                     </tr>
                   );
                 })
@@ -97,45 +96,45 @@ export default function ShipperDailyStatsSection({
       </div>
 
       {/* ตารางแยกตามประเภทรถ + สถานะเปิด/ปิดรับงาน */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-            <Truck size={15} className="text-emerald-600" />
+      <div style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 12, padding: 14, color: "#0f172a" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 900, color: "#0f172a", display: "flex", alignItems: "center", gap: 6 }}>
+            <Truck size={15} color="#059669" />
             สรุปแยกตามประเภทรถ & สถานะรับงาน
-          </h3>
+          </div>
           {selectedVehicleType && (
             <button
               type="button"
               onClick={() => onSelectVehicleType("")}
-              className="text-[11px] font-bold text-rose-600 hover:underline"
+              style={{ background: "transparent", border: "none", color: "#dc2626", fontSize: 11, fontWeight: 800, cursor: "pointer" }}
             >
               แสดงทุกประเภท
             </button>
           )}
         </div>
 
-        <div className="overflow-x-auto max-h-64">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-600 font-bold border-b">
-              <tr>
-                <th className="py-2 px-2.5">ประเภทรถ</th>
-                <th className="py-2 px-2.5 text-right">ทั้งหมด</th>
-                <th className="py-2 px-2.5 text-right text-emerald-700">
-                  <span className="inline-flex items-center gap-1">
+        <div style={{ overflowX: "auto", maxHeight: 260 }}>
+          <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", color: "#0f172a" }}>
+            <thead>
+              <tr style={{ background: "#f1f5f9", color: "#0f172a", borderBottom: "1px solid #cbd5e1" }}>
+                <th style={{ padding: "8px 10px", textAlign: "left", fontWeight: 800 }}>ประเภทรถ</th>
+                <th style={{ padding: "8px 10px", textAlign: "right", fontWeight: 800 }}>ทั้งหมด</th>
+                <th style={{ padding: "8px 10px", textAlign: "right", fontWeight: 800, color: "#047857" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                     <Radio size={11} /> เปิดรับงาน
                   </span>
                 </th>
-                <th className="py-2 px-2.5 text-right text-slate-500">
-                  <span className="inline-flex items-center gap-1">
+                <th style={{ padding: "8px 10px", textAlign: "right", fontWeight: 800, color: "#334155" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
                     <PowerOff size={11} /> ปิดรับงาน
                   </span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {byVehicleType.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-6 text-center text-slate-400">
+                  <td colSpan={4} style={{ padding: 20, textAlign: "center", color: "#475569", fontWeight: 700 }}>
                     ยังไม่มีข้อมูลรถในระบบ
                   </td>
                 </tr>
@@ -146,20 +145,19 @@ export default function ShipperDailyStatsSection({
                     <tr
                       key={v.vehicle_type}
                       onClick={() => onSelectVehicleType(isPicked ? "" : v.vehicle_type)}
-                      className={`cursor-pointer transition ${
-                        isPicked ? "bg-emerald-50 font-black" : "hover:bg-slate-50"
-                      }`}
+                      style={{
+                        cursor: "pointer",
+                        background: isPicked ? "#ecfdf5" : "#ffffff",
+                        borderBottom: "1px solid #e2e8f0",
+                        fontWeight: isPicked ? 900 : 700,
+                      }}
                     >
-                      <td className="py-2 px-2.5 text-slate-800">
+                      <td style={{ padding: "8px 10px", color: "#0f172a" }}>
                         {VEHICLE_TYPE_TH[v.vehicle_type] || v.vehicle_type}
                       </td>
-                      <td className="py-2 px-2.5 text-right font-bold">{v.total_count}</td>
-                      <td className="py-2 px-2.5 text-right font-extrabold text-emerald-700">
-                        {v.online_count}
-                      </td>
-                      <td className="py-2 px-2.5 text-right font-bold text-slate-500">
-                        {v.offline_count}
-                      </td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", color: "#0f172a" }}>{v.total_count}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", color: "#047857" }}>{v.online_count}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", color: "#334155" }}>{v.offline_count}</td>
                     </tr>
                   );
                 })
