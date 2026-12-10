@@ -48,6 +48,12 @@ const formatThaiDate = (dStr) => {
   });
 };
 
+const formatLicenseExpiry = (dStr) => {
+  if (!dStr) return "-";
+  if (String(dStr).slice(0, 10) === "2099-12-31") return "ตลอดชีพ";
+  return `หมด ${formatThaiDate(dStr)}`;
+};
+
 const calcVehicleAgeText = (regDateStr, regYearFallback) => {
   if (!regDateStr) return regYearFallback ? `ปีจดทะเบียน ${regYearFallback}` : "-";
   const reg = new Date(regDateStr);
@@ -97,7 +103,10 @@ export default function AdminShipperManagePage() {
     max_complaints_before_ban: 3,
     max_cancels_per_month: 3,
     cancel_ban_days: 30,
-    default_radius_km: 15,
+   default_radius_km: 15,
+    food_radius_km: 5,
+    passenger_radius_km: 15,
+    freight_radius_km: 30,
     expiry_alert_days: 30,
   });
   const [radiusRules, setRadiusRules] = useState([]);
@@ -438,7 +447,7 @@ export default function AdminShipperManagePage() {
                         </td>
                         <td style={{ fontSize: 11, lineHeight: 1.6 }}>
                           <div>
-                            ใบขับขี่: {getOptionLabel("LICENSE_TYPE", a.license_type)} (หมด {formatThaiDate(a.license_expiry_date)})
+                            ใบขับขี่: {getOptionLabel("LICENSE_TYPE", a.license_type)} ({formatLicenseExpiry(a.license_expiry_date)})
                           </div>
                           <div>ภาษีรถหมด: {formatThaiDate(a.tax_expiry_date)}</div>
                           <div>พ.ร.บ. หมด: {formatThaiDate(a.prb_expiry_date)}</div>
@@ -718,6 +727,37 @@ export default function AdminShipperManagePage() {
                     onChange={(e) => setSettings((s) => ({ ...s, default_radius_km: Number(e.target.value) }))}
                   />
                 </div>
+
+                <div className="shp-field">
+                  <label>รัศมีงานส่งอาหาร/สินค้า (กม.)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={settings.food_radius_km ?? 5}
+                    onChange={(e) => setSettings((s) => ({ ...s, food_radius_km: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>รัศมีรถโดยสาร (กม.)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="200"
+                    value={settings.passenger_radius_km ?? 15}
+                    onChange={(e) => setSettings((s) => ({ ...s, passenger_radius_km: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="shp-field">
+                  <label>รัศมีรถขนส่ง/ย้ายของ (กม.)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="300"
+                    value={settings.freight_radius_km ?? 30}
+                    onChange={(e) => setSettings((s) => ({ ...s, freight_radius_km: Number(e.target.value) }))}
+                  />
+                </div>
               </div>
             </div>
 
@@ -855,7 +895,7 @@ export default function AdminShipperManagePage() {
             <div className="shp-doc-grid">
               {[
                 { key: "profile_info", title: "1. รูปโปรไฟล์ & บัตร ปชช.", img: reviewApp.avatar_url, sub: `ปชช: ${reviewApp.citizen_id}` },
-                { key: "license_image", title: "2. ใบขับขี่", img: reviewApp.license_image_url, sub: `${getOptionLabel("LICENSE_TYPE", reviewApp.license_type)} • หมด ${formatThaiDate(reviewApp.license_expiry_date)}` },
+               { key: "license_image", title: "2. ใบขับขี่", img: reviewApp.license_image_url, sub: `${getOptionLabel("LICENSE_TYPE", reviewApp.license_type)} • ${formatLicenseExpiry(reviewApp.license_expiry_date)}` },
                 { key: "vehicle_front", title: "3. ภาพรถด้านหน้า", img: reviewApp.vehicle_img_front, sub: `ทะเบียน ${reviewApp.license_plate}` },
                 { key: "vehicle_left", title: "4. ภาพรถด้านซ้าย", img: reviewApp.vehicle_img_left, sub: `${reviewApp.vehicle_brand}` },
                 { key: "vehicle_right", title: "5. ภาพรถด้านขวา", img: reviewApp.vehicle_img_right, sub: getOptionLabel("VEHICLE_TYPE", reviewApp.vehicle_type) },
