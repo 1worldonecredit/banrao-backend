@@ -32,7 +32,7 @@ import "./AdminShipperManagePage.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://api.banrao.life";
 
-// ระบบบีบอัดและอัปโหลดรูปภาพขึ้น Cloudflare R2 ในตัว (ไม่ต้องพึ่งไฟล์ภายนอก)
+// ระบบบีบอัดและอัปโหลดรูปภาพขึ้น Cloudflare R2 ในตัว
 async function compressImageFileToBlob(file, maxSide = 900, quality = 0.82) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -266,31 +266,39 @@ const calcVehicleAgeText = (regDateStr, regYearFallback) => {
   return years < 0 ? "รถใหม่" : `${years} ปี ${months} เดือน`;
 };
 
-function extractThaiArea(app) {
-  const addr = String(app?.base_address || app?.address || "");
-  let province = String(
+function normalizeThaiAreaText(str) {
+  return String(str || "")
+    .replace(/เพชรยูรณ์/g, "เพชรบูรณ์")
+    .replace(/^กรุง$/, "กรุงเทพมหานคร")
+    .trim();
+}
+
+function extractThaiAreaDisplay(app) {
+  const addr = normalizeThaiAreaText(app?.base_address || app?.address || "");
+  let province = normalizeThaiAreaText(
     app?.province_name || app?.province || app?.license_plate_province || ""
-  ).trim();
-  let amphoe = String(app?.amphoe_name || app?.amphoe || app?.district || "").trim();
-  let tambon = String(app?.tambon_name || app?.tambon || app?.subdistrict || "").trim();
+  );
+  let amphoe = normalizeThaiAreaText(app?.amphoe_name || app?.amphoe || app?.district || "");
+  let tambon = normalizeThaiAreaText(app?.tambon_name || app?.tambon || app?.subdistrict || "");
 
   if (!province && addr) {
     const m = addr.match(/(?:จ\.|จังหวัด)\s*([ก-๙a-zA-Z]+)/);
-    if (m) province = m[1].trim();
+    if (m) province = normalizeThaiAreaText(m[1]);
   }
   if (!amphoe && addr) {
     const m = addr.match(/(?:อ\.|อำเภอ|เขต)\s*([ก-๙a-zA-Z]+)/);
-    if (m) amphoe = m[1].trim();
+    if (m) amphoe = normalizeThaiAreaText(m[1]);
   }
   if (!tambon && addr) {
     const m = addr.match(/(?:ต\.|ตำบล|แขวง)\s*([ก-๙a-zA-Z]+)/);
-    if (m) tambon = m[1].trim();
+    if (m) tambon = normalizeThaiAreaText(m[1]);
   }
 
   return {
     province: province || "ไม่ระบุจังหวัด",
     amphoe: amphoe || "ไม่ระบุอำเภอ",
     tambon: tambon || "ไม่ระบุตำบล",
+    searchableBlob: `${province} ${amphoe} ${tambon} ${addr}`.toLowerCase(),
   };
 }
 
@@ -321,8 +329,13 @@ function ensureLeafletLoaded() {
   });
 }
 
-// ==================== คอมโพเนนต์แผนที่แสดงรถในระบบพร้อมตัวกรองพื้นที่ & ประเภทรถ ====================
-function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
+// ==================== คอมโพเนนต์แผนที่แสดงรถในระบบพร้อมตัวกรองจากตาราง Master พื้นที่จริง ====================
+function AdminFleetLiveMap({
+  vehicles = [],
+  provinces = [],
+  getOptionLabel,
+  onOpenReview,
+}) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const tileLayerRef = useRef(null);
@@ -330,15 +343,99 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
 
   const [mapStyle, setMapStyle] = useState("street");
   const [selectedShipperId, setSelectedShipperId] = useState("");
-  const [provinceFilter, setProvinceFilter] = useState("ALL");
-  const [amphoeFilter, setAmphoeFilter] = useState("ALL");
-  const [tambonFilter, setTambonFilter] = useState("ALL");
+
+  // ตัวกรองจากฐานข้อมูลหลัก sys-provinces / sys-amphures / sys-tambons
+  const [selectedProvinceCode, setSelectedProvinceCode] = useState("");
+  const [selectedAmphureCode, setSelectedAmphureCode] = useState("");
+  const [selectedTambonId, setSelectedTambonId] = useState("");
+  const [amphures, setAmphures] = useState([]);
+  const [tambons, setTambons] = useState([]);
+  const [loadingAreas, setLoadingAreas] = useState(false);
+
   const [vehicleTypeFilter, setVehicleTypeFilter] = useState("ALL");
   const [availabilityFilter, setAvailabilityFilter] = useState("OPEN_FOR_JOBS");
 
+  // โหลดรายชื่ออำเภอจากตาราง sys-amphures เมื่อเลือกจังหวัด
+  useEffect(() => {
+    setSelectedAmphureCode("");
+    setSelectedTambonId("");
+    setTambons([]);
+    if (!selectedProvinceCode) {
+      setAmphures([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingAreas(true);
+    fetch(`${API_BASE}/api/sys-amphures/${encodeURIComponent(selectedProvinceCode)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data)) {
+          setAmphures(
+            data.map((item) => ({
+              id: String(item.amphure_code),
+              name_th: item.amphure_name_th,
+            }))
+          );
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingAreas(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedProvinceCode]);
+
+  // โหลดรายชื่อตำบลจากตาราง sys-tambons เมื่อเลือกอำเภอ
+  useEffect(() => {
+    setSelectedTambonId("");
+    if (!selectedAmphureCode) {
+      setTambons([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingAreas(true);
+    fetch(`${API_BASE}/api/sys-tambons-with-count/${encodeURIComponent(selectedAmphureCode)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data)) {
+          setTambons(
+            data.map((t) => ({
+              id: String(t.tambon_id),
+              name_th: t.tambon_name_th,
+              village_count: t.village_count || 0,
+            }))
+          );
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingAreas(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedAmphureCode]);
+
+  const selectedProvinceObj = useMemo(
+    () => provinces.find((p) => String(p.id) === String(selectedProvinceCode)) || null,
+    [provinces, selectedProvinceCode]
+  );
+
+  const selectedAmphureObj = useMemo(
+    () => amphures.find((a) => String(a.id) === String(selectedAmphureCode)) || null,
+    [amphures, selectedAmphureCode]
+  );
+
+  const selectedTambonObj = useMemo(
+    () => tambons.find((t) => String(t.id) === String(selectedTambonId)) || null,
+    [tambons, selectedTambonId]
+  );
+
   const enrichedVehicles = useMemo(() => {
     return (vehicles || []).map((v) => {
-      const area = extractThaiArea(v);
+      const area = extractThaiAreaDisplay(v);
       const lat = Number(
         v.current_lat ?? v.lat ?? v.base_lat ?? v.registered_lat ?? NaN
       );
@@ -369,32 +466,6 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
     });
   }, [vehicles]);
 
-  const provinceOptions = useMemo(() => {
-    const set = new Set(enrichedVehicles.map((v) => v.area.province).filter(Boolean));
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
-  }, [enrichedVehicles]);
-
-  const amphoeOptions = useMemo(() => {
-    const list =
-      provinceFilter === "ALL"
-        ? enrichedVehicles
-        : enrichedVehicles.filter((v) => v.area.province === provinceFilter);
-    const set = new Set(list.map((v) => v.area.amphoe).filter(Boolean));
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
-  }, [enrichedVehicles, provinceFilter]);
-
-  const tambonOptions = useMemo(() => {
-    let list = enrichedVehicles;
-    if (provinceFilter !== "ALL") {
-      list = list.filter((v) => v.area.province === provinceFilter);
-    }
-    if (amphoeFilter !== "ALL") {
-      list = list.filter((v) => v.area.amphoe === amphoeFilter);
-    }
-    const set = new Set(list.map((v) => v.area.tambon).filter(Boolean));
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
-  }, [enrichedVehicles, provinceFilter, amphoeFilter]);
-
   const vehicleTypeOptions = useMemo(() => {
     const set = new Set(enrichedVehicles.map((v) => v.vehicle_type).filter(Boolean));
     return Array.from(set);
@@ -402,9 +473,32 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
 
   const filteredVehicles = useMemo(() => {
     return enrichedVehicles.filter((v) => {
-      if (provinceFilter !== "ALL" && v.area.province !== provinceFilter) return false;
-      if (amphoeFilter !== "ALL" && v.area.amphoe !== amphoeFilter) return false;
-      if (tambonFilter !== "ALL" && v.area.tambon !== tambonFilter) return false;
+      if (selectedProvinceObj) {
+        const provName = selectedProvinceObj.name_th.trim();
+        const shortProv = provName === "กรุงเทพมหานคร" ? "กรุงเทพ" : provName;
+        const matchProv =
+          (v.province_code && String(v.province_code) === String(selectedProvinceObj.id)) ||
+          v.area.searchableBlob.includes(provName.toLowerCase()) ||
+          v.area.searchableBlob.includes(shortProv.toLowerCase());
+        if (!matchProv) return false;
+      }
+
+      if (selectedAmphureObj) {
+        const ampName = selectedAmphureObj.name_th.replace(/^(อำเภอ|เขต)/, "").trim();
+        const matchAmp =
+          (v.amphure_code && String(v.amphure_code) === String(selectedAmphureObj.id)) ||
+          v.area.searchableBlob.includes(ampName.toLowerCase());
+        if (!matchAmp) return false;
+      }
+
+      if (selectedTambonObj) {
+        const tamName = selectedTambonObj.name_th.replace(/^(ตำบล|แขวง)/, "").trim();
+        const matchTam =
+          (v.tambon_id && String(v.tambon_id) === String(selectedTambonObj.id)) ||
+          v.area.searchableBlob.includes(tamName.toLowerCase());
+        if (!matchTam) return false;
+      }
+
       if (vehicleTypeFilter !== "ALL" && v.vehicle_type !== vehicleTypeFilter) return false;
 
       if (availabilityFilter === "OPEN_FOR_JOBS" && !v.isActiveApproved) return false;
@@ -415,9 +509,9 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
     });
   }, [
     enrichedVehicles,
-    provinceFilter,
-    amphoeFilter,
-    tambonFilter,
+    selectedProvinceObj,
+    selectedAmphureObj,
+    selectedTambonObj,
     vehicleTypeFilter,
     availabilityFilter,
   ]);
@@ -551,9 +645,9 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
   };
 
   const handleResetMapFilters = () => {
-    setProvinceFilter("ALL");
-    setAmphoeFilter("ALL");
-    setTambonFilter("ALL");
+    setSelectedProvinceCode("");
+    setSelectedAmphureCode("");
+    setSelectedTambonId("");
     setVehicleTypeFilter("ALL");
     setAvailabilityFilter("OPEN_FOR_JOBS");
     setSelectedShipperId("");
@@ -576,11 +670,12 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
             <Navigation size={18} color="#34d399" />
             <div>
               <div style={{ fontWeight: 900, fontSize: 14, color: "#fff" }}>
-                แผนที่แสดงรถที่ลงทะเบียน & เปิดรับงานแยกตามพื้นที่
+                แผนที่แสดงรถที่ลงทะเบียน & เปิดรับงานแยกตามพื้นที่ (ฐานข้อมูลมาตรฐาน)
               </div>
               <div style={{ fontSize: 11, color: "#94a3b8" }}>
                 แสดงรถตามตัวกรอง {filteredVehicles.length} คัน (มีพิกัดบนแผนที่{" "}
                 {mappableVehicles.length} คัน)
+                {loadingAreas ? " • กำลังโหลดรายชื่อพื้นที่..." : ""}
               </div>
             </div>
           </div>
@@ -611,52 +706,53 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
           }}
         >
           <div className="shp-field">
-            <label>1. จังหวัด (Province)</label>
+            <label>1. จังหวัด (จากตารางระบบ)</label>
             <select
-              value={provinceFilter}
-              onChange={(e) => {
-                setProvinceFilter(e.target.value);
-                setAmphoeFilter("ALL");
-                setTambonFilter("ALL");
-              }}
+              value={selectedProvinceCode}
+              onChange={(e) => setSelectedProvinceCode(e.target.value)}
             >
-              <option value="ALL">ทุกจังหวัด ({provinceOptions.length})</option>
-              {provinceOptions.map((p) => (
-                <option key={p} value={p}>
-                  {p}
+              <option value="">ทุกจังหวัด ({provinces.length})</option>
+              {provinces.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name_th}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="shp-field">
-            <label>2. อำเภอ / เขต (Amphoe)</label>
+            <label>2. อำเภอ / เขต</label>
             <select
-              value={amphoeFilter}
-              onChange={(e) => {
-                setAmphoeFilter(e.target.value);
-                setTambonFilter("ALL");
-              }}
+              value={selectedAmphureCode}
+              disabled={!selectedProvinceCode}
+              onChange={(e) => setSelectedAmphureCode(e.target.value)}
+              style={{ opacity: !selectedProvinceCode ? 0.6 : 1 }}
             >
-              <option value="ALL">ทุกอำเภอ ({amphoeOptions.length})</option>
-              {amphoeOptions.map((a) => (
-                <option key={a} value={a}>
-                  {a}
+              <option value="">
+                {selectedProvinceCode ? `ทุกอำเภอ (${amphures.length})` : "-- เลือกจังหวัดก่อน --"}
+              </option>
+              {amphures.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name_th}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="shp-field">
-            <label>3. ตำบล / แขวง (Tambon)</label>
+            <label>3. ตำบล / แขวง</label>
             <select
-              value={tambonFilter}
-              onChange={(e) => setTambonFilter(e.target.value)}
+              value={selectedTambonId}
+              disabled={!selectedAmphureCode}
+              onChange={(e) => setSelectedTambonId(e.target.value)}
+              style={{ opacity: !selectedAmphureCode ? 0.6 : 1 }}
             >
-              <option value="ALL">ทุกตำบล ({tambonOptions.length})</option>
-              {tambonOptions.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              <option value="">
+                {selectedAmphureCode ? `ทุกตำบล (${tambons.length})` : "-- เลือกอำเภอก่อน --"}
+              </option>
+              {tambons.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name_th}
                 </option>
               ))}
             </select>
@@ -970,7 +1066,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {/* หัวข้อ + ปุ่มบันทึก */}
       <div className="shp-card">
         <div
           style={{
@@ -1020,7 +1115,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
           </button>
         </div>
 
-        {/* การ์ดเลือกหมวดรถ 3 ประเภท */}
         <div
           style={{
             display: "grid",
@@ -1087,7 +1181,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
         </div>
       </div>
 
-      {/* การ์ดตั้งค่าหัวข้อชุด + รูปปกหลัก (Cover R2) */}
       <div className="shp-card">
         <div
           style={{
@@ -1097,7 +1190,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
             alignItems: "center",
           }}
         >
-          {/* กล่องรูปภาพรวมของ Set (อัปโหลดไป R2) */}
           <div
             style={{
               borderRadius: 16,
@@ -1186,7 +1278,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
             )}
           </div>
 
-          {/* ชื่อชุด & คำอธิบาย */}
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div className="shp-field">
               <label>ชื่อชุดสิทธิประโยชน์ที่แสดงหน้าชำระเงิน *</label>
@@ -1209,7 +1300,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
         </div>
       </div>
 
-      {/* Grid การ์ดของแถมแต่ละชิ้นใน Set */}
       <div className="shp-card">
         <div
           style={{
@@ -1248,7 +1338,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
                   flexDirection: "column",
                 }}
               >
-                {/* ส่วนรูปภาพของแถมชิ้นนี้ (อัปโหลด R2) */}
                 <div
                   style={{
                     height: 160,
@@ -1367,7 +1456,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
                   )}
                 </div>
 
-                {/* รายละเอียดชื่อ จำนวน หน่วย หมายเหตุ */}
                 <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 9 }}>
                   <div className="shp-field">
                     <label>ชื่อรายการของแถม *</label>
@@ -1437,7 +1525,6 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
         </div>
       </div>
 
-      {/* ตัวอย่างการแสดงผลจริงฝั่งผู้สมัคร / ลูกค้า (Customer Live Preview) */}
       <div
         className="shp-card"
         style={{
@@ -1576,6 +1663,9 @@ export default function AdminShipperManagePage() {
   const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState([]);
 
+  // รายชื่อจังหวัดมาตรฐานจากตาราง sys-provinces
+  const [masterProvinces, setMasterProvinces] = useState([]);
+
   // ตัวกรองประเภทรถ + ค้นหา + แบ่งหน้า (Pagination)
   const [vehicleTypeTab, setVehicleTypeTab] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -1617,14 +1707,20 @@ export default function AdminShipperManagePage() {
   const [radiusRules, setRadiusRules] = useState([]);
   const [savingSettings, setSavingSettings] = useState(false);
 
+  // ฟอร์มกำหนดรัศมีตามพื้นที่ (ดึงจังหวัด/อำเภอ/ตำบลจากตารางมาตรฐาน)
   const [radiusForm, setRadiusForm] = useState({
     scope_level: "PROVINCE",
+    province_code: "",
     province_name: "",
+    amphure_code: "",
     amphoe_name: "",
+    tambon_id: "",
     tambon_name: "",
     radius_km: 15,
     admin_pin: "",
   });
+  const [radiusAmphures, setRadiusAmphures] = useState([]);
+  const [radiusTambons, setRadiusTambons] = useState([]);
 
   // Modal ตรวจเอกสารแบบ Checklist
   const [reviewApp, setReviewApp] = useState(null);
@@ -1647,15 +1743,24 @@ export default function AdminShipperManagePage() {
 
   const loadSettingsAndOptions = useCallback(async () => {
     try {
-      const [sRes, oRes] = await Promise.all([
+      const [sRes, oRes, pRes] = await Promise.all([
         fetch(`${API_BASE}/api/admin/shipper/settings`).then((r) => r.json()),
         fetch(`${API_BASE}/api/shipper/master-options?include_inactive=true`).then((r) => r.json()),
+        fetch(`${API_BASE}/api/sys-provinces`).then((r) => r.json()).catch(() => []),
       ]);
       if (sRes.success) {
         if (sRes.settings) setSettings((prev) => ({ ...prev, ...sRes.settings }));
         setRadiusRules(sRes.radius_rules || []);
       }
       if (oRes.success) setMasterOptions(oRes.options || []);
+      if (Array.isArray(pRes)) {
+        setMasterProvinces(
+          pRes.map((item) => ({
+            id: String(item.province_code),
+            name_th: item.province_name_th,
+          }))
+        );
+      }
     } catch {
       // ignore
     }
@@ -1665,6 +1770,45 @@ export default function AdminShipperManagePage() {
     loadApplications();
     loadSettingsAndOptions();
   }, [loadApplications, loadSettingsAndOptions]);
+
+  // โหลดอำเภอสำหรับฟอร์มตั้งรัศมีเมื่อเลือกจังหวัด
+  useEffect(() => {
+    setRadiusAmphures([]);
+    setRadiusTambons([]);
+    if (!radiusForm.province_code) return;
+    fetch(`${API_BASE}/api/sys-amphures/${encodeURIComponent(radiusForm.province_code)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setRadiusAmphures(
+            data.map((item) => ({
+              id: String(item.amphure_code),
+              name_th: item.amphure_name_th,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [radiusForm.province_code]);
+
+  // โหลดตำบลสำหรับฟอร์มตั้งรัศมีเมื่อเลือกอำเภอ
+  useEffect(() => {
+    setRadiusTambons([]);
+    if (!radiusForm.amphure_code) return;
+    fetch(`${API_BASE}/api/sys-tambons-with-count/${encodeURIComponent(radiusForm.amphure_code)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setRadiusTambons(
+            data.map((item) => ({
+              id: String(item.tambon_id),
+              name_th: item.tambon_name_th,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [radiusForm.amphure_code]);
 
   const getOptionLabel = useCallback(
     (group, code) => {
@@ -1813,7 +1957,7 @@ export default function AdminShipperManagePage() {
   const handleAddRadiusRule = async (e) => {
     e.preventDefault();
     if (!radiusForm.province_name.trim() || !radiusForm.admin_pin.trim()) {
-      return alert("กรุณากรอกชื่อจังหวัดและรหัส PIN Admin");
+      return alert("กรุณาเลือกจังหวัดและกรอกรหัส PIN Admin");
     }
     const res = await fetch(`${API_BASE}/api/admin/shipper/radius-rules`, {
       method: "POST",
@@ -2157,7 +2301,7 @@ export default function AdminShipperManagePage() {
                     </tr>
                   ) : (
                     paginatedApps.map((a) => {
-                      const area = extractThaiArea(a);
+                      const area = extractThaiAreaDisplay(a);
                       return (
                         <tr key={a.shipper_id}>
                           <td>
@@ -2274,10 +2418,11 @@ export default function AdminShipperManagePage() {
           </div>
         )}
 
-        {/* แท็บแผนที่แสดงรถในพื้นที่ + ตัวกรอง จังหวัด / อำเภอ / ตำบล / ประเภทรถ */}
+        {/* แท็บแผนที่แสดงรถในพื้นที่ + ตัวกรอง จังหวัด / อำเภอ / ตำบล จากตารางมาตรฐาน */}
         {activeTab === "MAP" && (
           <AdminFleetLiveMap
             vehicles={applications}
+            provinces={masterProvinces}
             getOptionLabel={getOptionLabel}
             onOpenReview={openReviewModal}
           />
@@ -2664,7 +2809,7 @@ export default function AdminShipperManagePage() {
               </div>
             </div>
 
-            {/* ปรับรัศมีตามพื้นที่ด้วย PIN Admin */}
+            {/* ปรับรัศมีตามพื้นที่ด้วย PIN Admin (ดึงจังหวัด/อำเภอ/ตำบลจากตารางมาตรฐาน) */}
             <div className="shp-card">
               <div
                 style={{
@@ -2689,7 +2834,14 @@ export default function AdminShipperManagePage() {
                   <select
                     value={radiusForm.scope_level}
                     onChange={(e) =>
-                      setRadiusForm((f) => ({ ...f, scope_level: e.target.value }))
+                      setRadiusForm((f) => ({
+                        ...f,
+                        scope_level: e.target.value,
+                        amphure_code: "",
+                        amphoe_name: "",
+                        tambon_id: "",
+                        tambon_name: "",
+                      }))
                     }
                   >
                     <option value="PROVINCE">ระดับจังหวัด</option>
@@ -2697,36 +2849,94 @@ export default function AdminShipperManagePage() {
                     <option value="TAMBON">ระดับตำบล</option>
                   </select>
                 </div>
+
                 <div className="shp-field">
                   <label>จังหวัด *</label>
-                  <input
-                    placeholder="เช่น เพชรบูรณ์"
-                    value={radiusForm.province_name}
-                    onChange={(e) =>
-                      setRadiusForm((f) => ({ ...f, province_name: e.target.value }))
-                    }
-                  />
+                  <select
+                    value={radiusForm.province_code}
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      const found = masterProvinces.find((p) => String(p.id) === String(code));
+                      setRadiusForm((f) => ({
+                        ...f,
+                        province_code: code,
+                        province_name: found ? found.name_th : "",
+                        amphure_code: "",
+                        amphoe_name: "",
+                        tambon_id: "",
+                        tambon_name: "",
+                      }));
+                    }}
+                  >
+                    <option value="">-- เลือกจังหวัด --</option>
+                    {masterProvinces.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name_th}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+
                 <div className="shp-field">
                   <label>อำเภอ (ถ้ามี)</label>
-                  <input
-                    placeholder="เช่น เมืองเพชรบูรณ์"
-                    value={radiusForm.amphoe_name}
-                    onChange={(e) =>
-                      setRadiusForm((f) => ({ ...f, amphoe_name: e.target.value }))
-                    }
-                  />
+                  <select
+                    value={radiusForm.amphure_code}
+                    disabled={!radiusForm.province_code || radiusForm.scope_level === "PROVINCE"}
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      const found = radiusAmphures.find((a) => String(a.id) === String(code));
+                      setRadiusForm((f) => ({
+                        ...f,
+                        amphure_code: code,
+                        amphoe_name: found ? found.name_th : "",
+                        tambon_id: "",
+                        tambon_name: "",
+                      }));
+                    }}
+                    style={{
+                      opacity:
+                        !radiusForm.province_code || radiusForm.scope_level === "PROVINCE"
+                          ? 0.6
+                          : 1,
+                    }}
+                  >
+                    <option value="">-- เลือกอำเภอ --</option>
+                    {radiusAmphures.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name_th}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+
                 <div className="shp-field">
                   <label>ตำบล (ถ้ามี)</label>
-                  <input
-                    placeholder="เช่น นายม"
-                    value={radiusForm.tambon_name}
-                    onChange={(e) =>
-                      setRadiusForm((f) => ({ ...f, tambon_name: e.target.value }))
-                    }
-                  />
+                  <select
+                    value={radiusForm.tambon_id}
+                    disabled={!radiusForm.amphure_code || radiusForm.scope_level !== "TAMBON"}
+                    onChange={(e) => {
+                      const tid = e.target.value;
+                      const found = radiusTambons.find((t) => String(t.id) === String(tid));
+                      setRadiusForm((f) => ({
+                        ...f,
+                        tambon_id: tid,
+                        tambon_name: found ? found.name_th : "",
+                      }));
+                    }}
+                    style={{
+                      opacity:
+                        !radiusForm.amphure_code || radiusForm.scope_level !== "TAMBON" ? 0.6 : 1,
+                    }}
+                  >
+                    <option value="">-- เลือกตำบล --</option>
+                    {radiusTambons.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name_th}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+
                 <div className="shp-field">
                   <label>รัศมี (กม.) *</label>
                   <input
@@ -2739,6 +2949,7 @@ export default function AdminShipperManagePage() {
                     }
                   />
                 </div>
+
                 <div className="shp-field">
                   <label>รหัส PIN Admin *</label>
                   <input
@@ -2750,6 +2961,7 @@ export default function AdminShipperManagePage() {
                     }
                   />
                 </div>
+
                 <div>
                   <button
                     type="submit"
