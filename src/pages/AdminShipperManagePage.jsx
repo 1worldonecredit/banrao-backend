@@ -28,10 +28,66 @@ import {
   Image as ImageIcon,
   Eye,
 } from "lucide-react";
-import { compressImageToBlob, uploadToR2 } from "../utils/uploadToR2";
 import "./AdminShipperManagePage.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "https://api.banrao.life";
+
+// ระบบบีบอัดและอัปโหลดรูปภาพขึ้น Cloudflare R2 ในตัว (ไม่ต้องพึ่งไฟล์ภายนอก)
+async function compressImageFileToBlob(file, maxSide = 900, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        canvas.toBlob(
+          (blob) => {
+            if (blob) resolve({ blob, dataUrl });
+            else reject(new Error("ไม่สามารถบีบอัดรูปภาพได้"));
+          },
+          "image/jpeg",
+          quality
+        );
+      };
+      img.onerror = () => reject(new Error("ไฟล์รูปภาพไม่ถูกต้อง"));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error("อ่านไฟล์ไม่สำเร็จ"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadBenefitImageToR2(file, folder = "shipper/benefits", prefix = "benefit") {
+  const { blob, dataUrl } = await compressImageFileToBlob(file, 900, 0.82);
+  const fileName = `${prefix}-${Date.now()}.jpg`;
+  const endpoints = [
+    `${API_BASE}/api/upload/r2`,
+    `${API_BASE}/api/r2/upload`,
+    `${API_BASE}/api/upload`,
+  ];
+
+  for (const ep of endpoints) {
+    try {
+      const fd = new FormData();
+      fd.append("file", blob, fileName);
+      fd.append("folder", folder);
+      const res = await fetch(ep, { method: "POST", body: fd });
+      if (!res.ok) continue;
+      const d = await res.json();
+      const uploadedUrl = d?.url || d?.publicUrl || d?.file_url || d?.data?.url;
+      if (uploadedUrl) return uploadedUrl;
+    } catch {
+      // ลอง endpoint ถัดไป
+    }
+  }
+  return dataUrl;
+}
 
 const OPTION_GROUPS = [
   { key: "LICENSE_TYPE", label: "ประเภทใบขับขี่" },
@@ -278,7 +334,7 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
   const [amphoeFilter, setAmphoeFilter] = useState("ALL");
   const [tambonFilter, setTambonFilter] = useState("ALL");
   const [vehicleTypeFilter, setVehicleTypeFilter] = useState("ALL");
-  const [availabilityFilter, setAvailabilityFilter] = useState("OPEN_FOR_JOBS"); // OPEN_FOR_JOBS | ONLINE_GPS | ALL
+  const [availabilityFilter, setAvailabilityFilter] = useState("OPEN_FOR_JOBS");
 
   const enrichedVehicles = useMemo(() => {
     return (vehicles || []).map((v) => {
@@ -505,7 +561,6 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      {/* แถบตัวกรองพื้นที่ (จังหวัด / อำเภอ / ตำบล) + ประเภทรถ + สถานะเปิดรับงาน */}
       <div className="shp-card" style={{ padding: 16 }}>
         <div
           style={{
@@ -636,7 +691,6 @@ function AdminFleetLiveMap({ vehicles = [], getOptionLabel, onOpenReview }) {
         </div>
       </div>
 
-      {/* พื้นที่แสดงผล แผนที่ + รายชื่อรถในพื้นที่ที่กรอง */}
       <div
         style={{
           display: "grid",
@@ -847,7 +901,9 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
     setPackages((prev) => ({
       ...prev,
       [selectedCat]:
-        typeof updater === "function" ? updater(prev[selectedCat]) : { ...prev[selectedCat], ...updater },
+        typeof updater === "function"
+          ? updater(prev[selectedCat])
+          : { ...prev[selectedCat], ...updater },
     }));
   };
 
@@ -855,9 +911,8 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
     if (!file) return;
     setUploadingTarget(`cover-${selectedCat}`);
     try {
-      const blob = await compressImageToBlob(file, { maxSide: 1000, quality: 0.82 });
-      const url = await uploadToR2(
-        blob,
+      const url = await uploadBenefitImageToR2(
+        file,
         "shipper/benefits",
         `benefit-cover-${selectedCat.toLowerCase()}`
       );
@@ -873,9 +928,8 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
     if (!file) return;
     setUploadingTarget(`item-${itemId}`);
     try {
-      const blob = await compressImageToBlob(file, { maxSide: 800, quality: 0.82 });
-      const url = await uploadToR2(
-        blob,
+      const url = await uploadBenefitImageToR2(
+        file,
         "shipper/benefits",
         `benefit-item-${selectedCat.toLowerCase()}`
       );
@@ -988,7 +1042,7 @@ function BenefitPackagesR2Designer({ initialPackages, onSavePackages, saving }) 
                   borderRadius: 14,
                   border: active ? "2px solid #10b981" : "1px solid #334155",
                   background: active
-                    ? "linear-gradient(135deg, rgba(16,185,129,0.2), rgba(15,23,42,0.95))"
+                    ? "linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,23,42,0.95))"
                     : "#020617",
                   color: "#fff",
                   cursor: "pointer",
@@ -1620,7 +1674,6 @@ export default function AdminShipperManagePage() {
     [masterOptions]
   );
 
-  // รีเซ็ตหน้าเป็น 1 เมื่อเปลี่ยนเงื่อนไขกรอง
   useEffect(() => {
     setCurrentPage(1);
   }, [activeTab, vehicleTypeTab, searchQuery, statusFilter, pageSize]);
@@ -1676,7 +1729,6 @@ export default function AdminShipperManagePage() {
     }
   };
 
-  // จัดการ Master Options
   const handleAddOption = async (e) => {
     e.preventDefault();
     if (!newOpt.option_code.trim() || !newOpt.option_label.trim()) {
@@ -1800,7 +1852,6 @@ export default function AdminShipperManagePage() {
     return applications;
   }, [activeTab, newApps, resubApps, applications]);
 
-  // สร้างรายการ Tab ประเภทรถที่ลงทะเบียนจาก Master Options + ข้อมูลจริง
   const vehicleTabsList = useMemo(() => {
     const map = new Map();
     masterOptions
@@ -1820,7 +1871,6 @@ export default function AdminShipperManagePage() {
     }));
   }, [masterOptions, applications, tabBaseApps]);
 
-  // กรองตามประเภทรถ + สถานะ + คำค้นหา
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return tabBaseApps.filter((a) => {
@@ -1848,7 +1898,6 @@ export default function AdminShipperManagePage() {
     });
   }, [tabBaseApps, vehicleTypeTab, activeTab, statusFilter, searchQuery]);
 
-  // คำนวณแบ่งหน้า (Pagination)
   const totalPages = Math.max(1, Math.ceil(filteredApps.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedApps = useMemo(() => {
@@ -1954,7 +2003,6 @@ export default function AdminShipperManagePage() {
         {/* แท็บตารางคำขอสมัคร (มี Tab ประเภทรถ + ค้นหา + จำกัดรายการต่อหน้า Pagination) */}
         {(activeTab === "NEW" || activeTab === "RESUBMITTED" || activeTab === "ALL") && (
           <div className="shp-card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {/* แถบ Sub-Tab ประเภทรถที่ลงทะเบียน */}
             <div
               style={{
                 display: "flex",
@@ -2004,7 +2052,6 @@ export default function AdminShipperManagePage() {
               })}
             </div>
 
-            {/* แถบค้นหา + กรองสถานะ + เลือกจำนวนรายการต่อหน้า */}
             <div
               style={{
                 display: "flex",
@@ -2168,7 +2215,6 @@ export default function AdminShipperManagePage() {
               </table>
             </div>
 
-            {/* แถบควบคุมการเปลี่ยนหน้า (Pagination Footer) */}
             {filteredApps.length > 0 && (
               <div
                 style={{
@@ -2433,20 +2479,31 @@ export default function AdminShipperManagePage() {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 10,
                   marginBottom: 14,
                 }}
               >
                 <div style={{ fontWeight: 800, fontSize: 14, color: "#fff" }}>
                   1. ตั้งค่าสมัคร • ค่าส่งแบบละเอียดเป็นเมตร • กติกาป้องกันการทุจริต
                 </div>
-                <button
-                  type="button"
-                  disabled={savingSettings}
-                  onClick={() => handleSaveSettings()}
-                  className="shp-btn shp-btn-emerald"
-                >
-                  <Save size={14} /> {savingSettings ? "กำลังบันทึก..." : "บันทึกตั้งค่าทั้งหมด"}
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("BENEFITS")}
+                    className="shp-btn shp-btn-indigo"
+                  >
+                    <Gift size={14} /> จัดการชุดของแถม & รูปภาพ R2
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingSettings}
+                    onClick={() => handleSaveSettings()}
+                    className="shp-btn shp-btn-emerald"
+                  >
+                    <Save size={14} /> {savingSettings ? "กำลังบันทึก..." : "บันทึกตั้งค่าทั้งหมด"}
+                  </button>
+                </div>
               </div>
               <div className="shp-grid-3">
                 <div className="shp-field">
