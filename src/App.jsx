@@ -28,6 +28,8 @@ import WelcomeCmsManager from './pages/WelcomeCmsManager';
 import AdminDailySettlementPage from "./pages/AdminDailySettlementPage";
 import AdminShipperManagePage from "./pages/AdminShipperManagePage";
 import AdminShipperMonitor from "./pages/AdminShipperMonitor";
+import AdminShopCategoriesPage from "./pages/AdminShopCategoriesPage";
+
 
 // เช็กว่าล็อกอินแล้วหรือยัง
 const ProtectedRoute = ({ children }) => {
@@ -78,6 +80,8 @@ function App() {
           <Route path="/daily-settlement" element={<AdminDailySettlementPage />} />
           <Route path="/shipper-manage" element={<AdminShipperManagePage />} />
           <Route path="/shipper-monitor" element={<AdminShipperMonitor />} />
+          <Route path="/shop-categories" element={<AdminShopCategoriesPage />} />
+
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
